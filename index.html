@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rennwachs-Wahl</title>
-<meta name="claude:search" content="Rennwachs-Wahl für den alpinen Skirennlauf: Datum, Skiort, Piste und Disziplin eingeben, Bergwetter für Start- und Zielhöhe laden und Live-Messwerte eintragen. Die App wählt fluorfreie Basis-, Renn- und Finish-Wachse aus einer Wachs-Wissensbank und aus dem eigenen Lager und zeigt die Arbeitsschritte der Präparation.">
+<title>Ski Wax Selector</title>
+<meta name="application-name" content="Ski Wax Selector">
+<meta name="apple-mobile-web-app-title" content="Ski Wax Selector">
+<meta name="claude:search" content="Ski Wax Selector für den alpinen Skirennlauf: Datum, Skiort, Piste und Disziplin eingeben, Bergwetter für Start- und Zielhöhe laden und Live-Messwerte eintragen. Die App wählt fluorfreie Basis-, Renn- und Finish-Wachse aus einer Wachs-Wissensbank und aus dem eigenen Lager und zeigt die Arbeitsschritte der Präparation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -150,7 +152,7 @@ header .wrap{width:100%}header p{max-width:52ch;opacity:1}
 </head>
 <body>
 <header><div class="wrap">
-<h1>Rennwachs-Wahl</h1>
+<h1>Race Day Preparation</h1>
 <p>Wettbewerb, Training oder Base Service wählen – daraus das passende fluorfreie Wachs aus Wissensbank und Lager, mit Preisen und Arbeitsschritten.</p>
 </div></header>
 
@@ -225,25 +227,6 @@ header .wrap{width:100%}header p{max-width:52ch;opacity:1}
  <iframe id="gmap" title="Google Maps" hidden loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
  <p class="small" id="mapnote"></p>
 </div>
-<div class="card mapcard" id="plancard">
- <div class="row" style="margin-top:0;justify-content:space-between">
-  <h3>Offizieller Pistenplan</h3>
-  <div class="seg" style="margin:0">
-   <button type="button" id="pzc">Zur Strecke</button><button type="button" id="pza">Ganzer Plan</button><button type="button" id="pzi" aria-label="Hineinzoomen">+</button><button type="button" id="pzo" aria-label="Herauszoomen">−</button><button type="button" id="pmk">Strecke markieren</button>
-  </div>
- </div>
- <div id="pmbar" class="msg" hidden>Tippe die Strecke im Plan an – vom Start bis ins Ziel, ruhig mehrere Punkte entlang der Piste. Ziehen verschiebt, Mausrad oder +/− zoomt.
-  <div class="row"><button type="button" id="pmu">Letzten Punkt löschen</button><button type="button" class="pri" id="pmd">Fertig</button><button type="button" id="pmx">Abbrechen</button><span class="small" id="pmn"></span></div>
- </div>
- <div id="pview"><canvas id="pcv"></canvas><p id="pempty" class="small"></p></div>
- <div class="row">
-  <label for="psel" style="margin:0">Plan für dieses Gebiet</label>
-  <select id="psel" style="width:auto;flex:1 1 220px;margin:0"></select>
-  <label class="btnlike" for="pdir">Pistenpläne einlesen</label><input type="file" id="pdir" webkitdirectory multiple hidden>
-  <label class="btnlike" for="pfile">Einzelnen Plan hochladen</label><input type="file" id="pfile" accept="image/*" hidden>
- </div>
- <p class="small" id="pnote"></p>
-</div>
 <div id="wmsg"></div>
 </section>
 
@@ -260,14 +243,17 @@ header .wrap{width:100%}header p{max-width:52ch;opacity:1}
 <section id="override">
 <div class="ovr">
 <h2>Override Weather Data</h2>
+<label class="chk"><input type="checkbox" id="ozeig" aria-controls="ovein"> Eingabefelder anzeigen</label>
+<div class="row"><button type="button" class="pri" id="lclr">Zurück zur Prognose</button><span class="small" id="ostat" role="status"></span></div>
+<div id="ovein" hidden>
 <p class="lead">Eigene Messwerte haben Vorrang vor der Prognose, leere Felder nutzen die Prognose. Die Empfehlung wird bei jeder Eingabe sofort neu berechnet.</p>
 <div class="mps" id="mps"></div>
 <div class="grid" style="margin-top:12px">
  <div><label for="lst">Feuchtestufe Schnee (Vola 1–8)</label><select id="lst"><option value="">automatisch</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
  <div><label for="lsn">Schneeart (Beobachtung)</label><select id="lsn"><option value="">automatisch</option><option value="neu">Neuschnee</option><option value="alt">alt / umgewandelt</option><option value="kunst">Kunstschnee / injiziert / eisig</option></select></div>
 </div>
-<div class="row"><button type="button" class="pri" id="lclr">Zurück zur Prognose</button><span class="small" id="ostat" role="status"></span></div>
 <p class="small">„ca.“ = Schneetemperatur geschätzt über den Taupunkt aus Luft und Luftfeuchte, denn die Wettermodelle liefern keine Schneetemperatur. Misst du Luft oder Feuchte, aber nicht den Schnee, wird die Schätzung mit deinen Messwerten gerechnet. Die Werte der Primary Effect Zone sind nach Höhe zwischen Start und Ziel berechnet.</p>
+</div>
 </div>
 </section>
 
@@ -300,6 +286,28 @@ header .wrap{width:100%}header p{max-width:52ch;opacity:1}
 <div class="row" style="margin:0 0 10px"><label for="rab" style="margin:0">Händlerrabatt für den geschätzten EK (%)</label><input type="number" id="rab" min="0" max="90" step="1" inputmode="numeric" style="width:6em;margin:0"><span class="small">EK ca. = EVP ohne 20 % MwSt., minus Rabatt</span></div>
 <div class="scroll"><table class="inv" id="inv"></table></div>
 <p class="small">Preisquellen (24.12.2026): Swix und Vola laut Hersteller-Shop. Toko und Holmenkol: UVP laut Händler, sonst geschätzt. Maplus: geschätzt nach einem Händlerpreis ohne MwSt. Preise gelten für die angegebene Packung.</p>
+</div>
+</section>
+
+<section id="pistenplan">
+<div class="card mapcard" id="plancard">
+ <div class="row" style="margin-top:0;justify-content:space-between">
+  <h2 style="margin:0">Offizieller Pistenplan</h2>
+  <div class="seg" style="margin:0">
+   <button type="button" id="pzc">Zur Strecke</button><button type="button" id="pza">Ganzer Plan</button><button type="button" id="pzi" aria-label="Hineinzoomen">+</button><button type="button" id="pzo" aria-label="Herauszoomen">−</button><button type="button" id="pmk">Strecke markieren</button>
+  </div>
+ </div>
+ <div id="pmbar" class="msg" hidden>Tippe die Strecke im Plan an – vom Start bis ins Ziel, ruhig mehrere Punkte entlang der Piste. Ziehen verschiebt, Mausrad oder +/− zoomt.
+  <div class="row"><button type="button" id="pmu">Letzten Punkt löschen</button><button type="button" class="pri" id="pmd">Fertig</button><button type="button" id="pmx">Abbrechen</button><span class="small" id="pmn"></span></div>
+ </div>
+ <div id="pview"><canvas id="pcv"></canvas><p id="pempty" class="small"></p></div>
+ <div class="row">
+  <label for="psel" style="margin:0">Plan für dieses Gebiet</label>
+  <select id="psel" style="width:auto;flex:1 1 220px;margin:0"></select>
+  <label class="btnlike" for="pdir">Pistenpläne einlesen</label><input type="file" id="pdir" webkitdirectory multiple hidden>
+  <label class="btnlike" for="pfile">Einzelnen Plan hochladen</label><input type="file" id="pfile" accept="image/*" hidden>
+ </div>
+ <p class="small" id="pnote"></p>
 </div>
 </section>
 </main>
@@ -642,8 +650,8 @@ let disc='SL',WX=null;
 const effTime=()=>{const t=$('time').value||'10:00',b=num('bib'),s=num('intv');if(!b||!s||area!=='race')return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
 $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
-const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','pzeig',...OV];
-const showPr=()=>{$('preise').hidden=!$('pzeig').checked};
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','pzeig','ozeig',...OV];
+const showPr=()=>{$('preise').hidden=!$('pzeig').checked;$('ovein').hidden=!$('ozeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
 let HALL=null,struk='mittel';
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -664,7 +672,7 @@ function noteVenue(){const v=venue();$('vnote').textContent=(v.indoor?'Skihalle:
  $('delp').hidden=!own.includes(v)}
 function setDisc(d){disc=d;document.querySelectorAll('#disc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));$('t2wrap').hidden=area!=='race'||!(d==='SL'||d==='RS')}
 function setArea(a){area=a;const sv=a==='service',rc=a==='race';document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));
- $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep'].forEach(i=>$(i).hidden=sv);
+ $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','pistenplan'].forEach(i=>$(i).hidden=sv);
  document.querySelectorAll('[data-race]').forEach(e=>e.hidden=!rc);$('eh2').textContent=rc?'Renntag':'Trainingstag';$('dlab').textContent=rc?'Renndatum':'Datum';$('tlab').textContent=rc?'Startzeit (Lauf 1)':'Trainingsbeginn';
  if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);mapKey='';}
 
@@ -1199,7 +1207,7 @@ $('hp').addEventListener('change',()=>{const v=venue(),x=num('hp'),hs=num('hs'),
 document.querySelectorAll('#area button').forEach(b=>b.addEventListener('click',()=>{setArea(b.dataset.a);render()}));
 document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
 $('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
-$('pzeig').addEventListener('change',()=>{showPr();save()});
+['pzeig','ozeig'].forEach(i=>$(i).addEventListener('change',()=>{showPr();save()}));
 $('inv').addEventListener('change',e=>{const i=e.target,o=PO[i.dataset.id]||(PO[i.dataset.id]={});if(i.value===''||Number(i.value)<0)delete o[i.dataset.k];else o[i.dataset.k]=Number(i.value);if(!Object.keys(o).length)delete PO[i.dataset.id];savePO();drawInv(true);render()});
 ['race','time','bib','intv','time2','inj','cam','lst','lsn','ost',...OV].forEach(i=>$(i).addEventListener('input',render));
 $('lclr').addEventListener('click',()=>{clearOV();render()});
