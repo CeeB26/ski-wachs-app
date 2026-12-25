@@ -178,8 +178,9 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 
 <section id="eingabe">
 <h2 id="eh2">Renntag</h2>
-<p class="lead" data-race>Startzeiten der Durchgänge stehen in der Ausschreibung: <a href="https://www.skizeit.at" target="_blank" rel="noopener">skizeit.at</a> · <a href="https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html" target="_blank" rel="noopener">FIS-Kalender (fis-ski.com)</a>. Das Wetter wird genau für diese Stunden ausgewertet.</p>
-<div class="card" style="margin-bottom:14px">
+<div data-race style="margin-bottom:14px"><label id="wahllab">Rennen eingeben</label><div class="seg" id="wahl" role="group" aria-labelledby="wahllab"><button type="button" data-w="aus">1. Auswahl über Ausschreibung</button><button type="button" data-w="piste">2. Auswahl über Piste</button></div><p class="small" id="wahltxt" style="margin:6px 0 0"></p></div>
+<p class="lead" data-race id="auslead">Startzeiten der Durchgänge stehen in der Ausschreibung: <a href="https://www.skizeit.at" target="_blank" rel="noopener">skizeit.at</a> · <a href="https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html" target="_blank" rel="noopener">FIS-Kalender (fis-ski.com)</a>. Das Wetter wird genau für diese Stunden ausgewertet.</p>
+<div class="card" id="qcard" style="margin-bottom:14px">
  <label for="q">Skiort oder Piste suchen</label>
  <form class="row" id="qf" style="margin-top:4px"><input id="q" style="flex:1 1 260px" placeholder="z. B. Kitzbühel Streif, Hinterstoder, Reiteralm" autocomplete="off"><button type="submit" class="pri" id="qs">Suchen</button></form>
  <p class="small" id="qmsg">Sucht Skigebiet, Lift oder Piste weltweit (OpenSkiMap, ergänzt durch OpenStreetMap) und übernimmt Start- und Zielhöhe. Am besten Gebiet + Pistenname eingeben, z. B. „Levi Black“. Gewählte Pisten werden unter „Eigene Pisten“ gespeichert.</p>
@@ -190,15 +191,15 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
  </div>
 </div>
 <div class="grid">
- <div data-race style="grid-column:1/-1"><div class="row" style="justify-content:space-between;align-items:end"><label for="rsel">Rennen aus den Ausschreibungen</label><label class="small" style="font-weight:400">Meine Kategorie <select id="rcat" style="width:auto;max-width:100%;display:inline-block;padding:2px 6px"><optgroup label="Meine Klassen"><option value="M40">M40 – Herren (Jg. 1967–1986)</option><option value="A">A – FIS Masters</option><option value="MA45">Masters 45 (Jg. 1977–1981)</option><option value="MA50">Masters 50 (Jg. 1972–1976)</option><option value="MA4050">Masters 40+50 (Jg. 1967–1986)</option><option value="MA40">Masters 40 (Jg. 1982–1986)</option><option value="INF1">Inferno Senioren I (Jg. 1978–1991)</option><option value="INF2">Inferno Senioren II (Jg. 1968–1977)</option></optgroup><optgroup label="Alle"><option value="">alle Rennen</option></optgroup><optgroup label="Weitere FIS Masters"><option value="B">B</option><option value="C">C</option><option value="D">D</option></optgroup><optgroup label="Weitere Masters"><option value="MA35">Masters 35 (Jg. 1987–1991)</option><option value="MA30">Masters 30 (Jg. 1992–1996)</option></optgroup><optgroup label="Weitere männlich"><option value="RM">RM – Rookie M (Jg. 2006–2010)</option><option value="H">H – Herren I (Jg. 1987–2005)</option><option value="M60">M60 – Herren (Jg. 1966 und älter)</option></optgroup><optgroup label="Weiblich"><option value="RW">RW – Rookie W (Jg. 2006–2010)</option><option value="DA">D – Damen allgemein (Jg. 2005 und älter)</option></optgroup></select></label></div><select id="rsel"></select></div>
+ <div data-race id="auswahl" style="grid-column:1/-1"><div class="row" style="justify-content:space-between;align-items:end"><label for="rsel">Rennen aus den Ausschreibungen</label><label class="small" style="font-weight:400">Meine Kategorie <select id="rcat" style="width:auto;max-width:100%;display:inline-block;padding:2px 6px"><optgroup label="Meine Klassen"><option value="M40">M40 – Herren (Jg. 1967–1986)</option><option value="A">A – FIS Masters</option><option value="MA45">Masters 45 (Jg. 1977–1981)</option><option value="MA50">Masters 50 (Jg. 1972–1976)</option><option value="MA4050">Masters 40+50 (Jg. 1967–1986)</option><option value="MA40">Masters 40 (Jg. 1982–1986)</option><option value="INF1">Inferno Senioren I (Jg. 1978–1991)</option><option value="INF2">Inferno Senioren II (Jg. 1968–1977)</option></optgroup><optgroup label="Alle"><option value="">alle Rennen</option></optgroup><optgroup label="Weitere FIS Masters"><option value="B">B</option><option value="C">C</option><option value="D">D</option></optgroup><optgroup label="Weitere Masters"><option value="MA35">Masters 35 (Jg. 1987–1991)</option><option value="MA30">Masters 30 (Jg. 1992–1996)</option></optgroup><optgroup label="Weitere männlich"><option value="RM">RM – Rookie M (Jg. 2006–2010)</option><option value="H">H – Herren I (Jg. 1987–2005)</option><option value="M60">M60 – Herren (Jg. 1966 und älter)</option></optgroup><optgroup label="Weiblich"><option value="RW">RW – Rookie W (Jg. 2006–2010)</option><option value="DA">D – Damen allgemein (Jg. 2005 und älter)</option></optgroup></select></label></div><select id="rsel"></select></div>
  <p class="small" id="rnote" style="grid-column:1/-1;margin:0"></p>
- <div data-race><label for="race">Rennen / Ausschreibung</label><input id="race" placeholder="z. B. FIS RS Damen"></div>
+ <div data-race><label for="race" id="racelab">Rennen / Ausschreibung</label><input id="race" placeholder="z. B. FIS RS Damen"></div>
  <div><label for="date" id="dlab">Renndatum</label><input type="date" id="date"></div>
  <div><label for="time" id="tlab">Startzeit (Lauf 1)</label><input type="time" id="time" value="10:00" step="300"></div>
  <div data-race><label for="bib">Startnummer (wenn Startliste da)</label><input type="number" id="bib" min="1" inputmode="numeric" placeholder="optional"></div>
  <div data-race><label for="intv">Startintervall (Sekunden)</label><input type="number" id="intv" min="0" inputmode="numeric" placeholder="z. B. 60"></div>
  <div id="t2wrap"><label for="time2">Startzeit Lauf 2</label><input type="time" id="time2" value="13:00" step="300"></div>
- <div><label for="venue">Skiort / Piste</label><select id="venue"></select></div>
+ <div id="vwrap"><label for="venue">Skiort / Piste</label><select id="venue"></select></div>
  <div><label for="hs">Starthöhe (m)</label><input type="number" id="hs" inputmode="numeric"></div>
  <div><label for="hp">Primary Effect Zone (m)</label><input type="number" id="hp" inputmode="numeric"></div>
  <div><label for="hz">Zielhöhe (m)</label><input type="number" id="hz" inputmode="numeric"></div>
@@ -798,16 +799,16 @@ $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"
 const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','pzeig','ozeig',...OV];
 const showPr=()=>{$('preise').hidden=!$('pzeig').checked;$('ovein').hidden=!$('ozeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
-let HALL=null,struk='mittel';
+let HALL=null,struk='mittel',wahl='aus';
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addD=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
 const num=id=>{const v=$(id).value;return v===''?null:Number(v)};
 const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 
-function save(){try{const o={disc,area,struk};ids.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('rw-state',JSON.stringify(o))}catch(e){}}
+function save(){try{const o={disc,area,struk,wahl};ids.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('rw-state',JSON.stringify(o))}catch(e){}}
 function restore(){let o={};try{o=JSON.parse(localStorage.getItem('rw-state')||'{}')}catch(e){}
  fillVenues();ids.forEach(i=>{if(o[i]!==undefined){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}});
- area=o.area||(o.train?'training':'race');struk=o.struk||'mittel';
+ area=o.area||(o.train?'training':'race');struk=o.struk||'mittel';wahl=o.wahl==='piste'?'piste':'aus';
  if(o.disc)disc=o.disc;if(!$('date').value)$('date').value=ymd(new Date(Date.now()+864e5));
  if(!$('hs').value)applyVenue();setPez();setDisc(disc);setArea(area);showPr()}
 function fillVenues(){const cur=$('venue').value;$('venue').innerHTML=(own.length?'<optgroup label="Eigene Pisten">'+own.map(v=>`<option value="${esc(v.id)}">${esc(v.n)}</option>`).join('')+'</optgroup>':'')+'<optgroup label="Vorlagen (Richtwerte)">'+PRESET.map(v=>`<option value="${v.id}">${esc(v.n)}</option>`).join('')+'</optgroup>';if(cur&&allV().some(v=>v.id===cur))$('venue').value=cur}
@@ -819,7 +820,13 @@ function setDisc(d){disc=d;document.querySelectorAll('#disc button').forEach(b=>
 function setArea(a){area=a;const sv=a==='service',rc=a==='race';document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));
  $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','pistenplan'].forEach(i=>$(i).hidden=sv);
  document.querySelectorAll('[data-race]').forEach(e=>e.hidden=!rc);$('eh2').textContent=rc?'Renntag':'Trainingstag';$('dlab').textContent=rc?'Renndatum':'Datum';$('tlab').textContent=rc?'Startzeit (Lauf 1)':'Trainingsbeginn';
- if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);mapKey='';}
+ if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);setWahl(wahl);mapKey='';}
+// Race Day Preparation: Rennen aus der Ausschreibung wählen oder nur Piste und eigene Angaben
+
+function setWahl(w){wahl=w;const rc=area==='race',a=w==='aus';document.querySelectorAll('#wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));
+ $('auswahl').hidden=$('auslead').hidden=!rc||!a;$('qcard').hidden=rc&&a;$('vwrap').style.order=rc&&!a?-1:'';
+ $('racelab').textContent=a?'Rennen / Ausschreibung':'Name des Rennens (optional)';
+ $('wahltxt').textContent=a?'Kategorie und Rennen wählen: Datum, Disziplin, Startzeiten und Piste werden ausgefüllt.':'Piste suchen oder aus der Liste wählen, dann Datum, Disziplin und Startzeit selbst eintragen.'}
 
 /* ---------- Wetter ---------- */
 /* ---------- Skihallen: Hallenklima von der Website der Halle ---------- */
@@ -1350,6 +1357,7 @@ fillRaces();
 $('load').addEventListener('click',loadWX);
 ['hs','hz','date'].forEach(i=>$(i).addEventListener('change',()=>{if(WX)WX=null;if(i==='date')clearOV();else setPez();render()}));
 $('hp').addEventListener('change',()=>{const v=venue(),x=num('hp'),hs=num('hs'),hz=num('hz');if(x==null)delete PZO[v.id];else PZO[v.id]=hs!=null&&hz!=null?Math.max(Math.min(hs,hz),Math.min(Math.max(hs,hz),x)):x;lsSet('rw-pez',PZO);setPez();render()});
+document.querySelectorAll('#wahl button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.w===wahl)return;setWahl(b.dataset.w);if($('rsel').value){$('rsel').value='';$('rnote').textContent='';$('race').value='';$('bib').value=''}render()}));
 document.querySelectorAll('#area button').forEach(b=>b.addEventListener('click',()=>{setArea(b.dataset.a);render()}));
 document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
 $('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
