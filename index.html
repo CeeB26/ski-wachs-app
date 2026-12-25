@@ -303,7 +303,7 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 
 <section id="lager">
 <h2>Lager mit Preisen</h2>
-<label class="chk"><input type="checkbox" id="pzeig" aria-controls="preise"> Preisliste anzeigen</label>
+<label class="chk"><input type="checkbox" id="pzeig" autocomplete="off" aria-controls="preise"> Preisliste anzeigen</label>
 <div id="preise" hidden>
 <p class="lead">Lagerstand 23.12.2026. Tippe auf ein Produkt für eine Kurzbeschreibung. Fehlende Produkte sind grau hinterlegt. EVP inkl. MwSt., Händler-EK netto ohne MwSt. „ca.“ = geschätzt. Trägst du einen echten Preis ein, bleibt er auf diesem Gerät gespeichert; Feld leeren stellt den Vorschlag wieder her.</p>
 <div class="row" style="margin:0 0 10px"><label for="rab" style="margin:0">Händlerrabatt für den geschätzten EK (%)</label><input type="number" id="rab" min="0" max="90" step="1" inputmode="numeric" style="width:6em;margin:0"><span class="small">EK ca. = EVP ohne 20 % MwSt., minus Rabatt</span></div>
@@ -857,7 +857,7 @@ let disc='SL',WX=null;
 const effTime=()=>{const t=$('time').value||'10:00',b=num('bib'),s=num('intv');if(!b||!s||area!=='race')return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
 $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
-const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','pzeig','ozeig','mzeig',...OV];
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','ozeig','mzeig',...OV];
 const showPr=()=>{$('preise').hidden=!$('pzeig').checked;$('ovein').hidden=!$('ozeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
 let HALL=null,struk='mittel',wahl='aus';
