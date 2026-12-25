@@ -178,7 +178,7 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 
 <section id="eingabe">
 <h2 id="eh2">Renntag</h2>
-<div data-race style="margin-bottom:14px"><label id="wahllab">Rennen eingeben</label><div class="seg" id="wahl" role="group" aria-labelledby="wahllab"><button type="button" data-w="aus">1. Auswahl über Ausschreibung</button><button type="button" data-w="piste">2. Auswahl über Piste</button></div><p class="small" id="wahltxt" style="margin:6px 0 0"></p></div>
+<div data-race style="margin-bottom:14px"><label id="wahllab">Rennen eingeben</label><div class="seg" id="wahl" role="group" aria-labelledby="wahllab"><button type="button" data-w="aus">1. Auswahl über Ausschreibung</button><button type="button" data-w="piste">2. Auswahl über Skigebiet/Piste</button></div><p class="small" id="wahltxt" style="margin:6px 0 0"></p></div>
 <p class="lead" data-race id="auslead">Startzeiten der Durchgänge stehen in der Ausschreibung: <a href="https://www.skizeit.at" target="_blank" rel="noopener">skizeit.at</a> · <a href="https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html" target="_blank" rel="noopener">FIS-Kalender (fis-ski.com)</a>. Das Wetter wird genau für diese Stunden ausgewertet.</p>
 <div class="card" id="qcard" style="margin-bottom:14px">
  <label for="q">Skiort oder Piste suchen</label>
@@ -219,15 +219,6 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <p class="small" id="vnote"></p>
 <p class="small" id="pznote"></p>
 <div id="hallmsg" class="msg" hidden></div>
-<div class="card mapcard">
- <div class="row" style="margin-top:0;justify-content:space-between">
-  <div class="seg" id="mtabs" style="margin:0"><button type="button" data-m="line" aria-pressed="true">Pistenkarte</button><button type="button" data-m="google" aria-pressed="false">Google Maps</button></div>
-  <a id="glink" href="#" target="_blank" rel="noopener">In Google Maps öffnen</a>
- </div>
- <div id="map"></div>
- <iframe id="gmap" title="Google Maps" hidden loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
- <p class="small" id="mapnote"></p>
-</div>
 <div id="wmsg"></div>
 </section>
 
@@ -287,6 +278,18 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <div class="row" style="margin:0 0 10px"><label for="rab" style="margin:0">Händlerrabatt für den geschätzten EK (%)</label><input type="number" id="rab" min="0" max="90" step="1" inputmode="numeric" style="width:6em;margin:0"><span class="small">EK ca. = EVP ohne 20 % MwSt., minus Rabatt</span></div>
 <div class="scroll"><table class="inv" id="inv"></table></div>
 <p class="small">Preisquellen (24.12.2026): Swix und Vola laut Hersteller-Shop. Toko und Holmenkol: UVP laut Händler, sonst geschätzt. Maplus: geschätzt nach einem Händlerpreis ohne MwSt. Preise gelten für die angegebene Packung.</p>
+</div>
+</section>
+
+<section id="karte" aria-label="Pistenkarte und Google Maps">
+<div class="card mapcard">
+ <div class="row" style="margin-top:0;justify-content:space-between">
+  <div class="seg" id="mtabs" style="margin:0"><button type="button" data-m="line" aria-pressed="true">Pistenkarte</button><button type="button" data-m="google" aria-pressed="false">Google Maps</button></div>
+  <a id="glink" href="#" target="_blank" rel="noopener">In Google Maps öffnen</a>
+ </div>
+ <div id="map"></div>
+ <iframe id="gmap" title="Google Maps" hidden loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+ <p class="small" id="mapnote"></p>
 </div>
 </section>
 
@@ -818,7 +821,7 @@ function noteVenue(){const v=venue();$('vnote').textContent=(v.indoor?'Skihalle:
  $('delp').hidden=!own.includes(v)}
 function setDisc(d){disc=d;document.querySelectorAll('#disc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));$('t2wrap').hidden=area!=='race'||!(d==='SL'||d==='RS')}
 function setArea(a){area=a;const sv=a==='service',rc=a==='race';document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));
- $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','pistenplan'].forEach(i=>$(i).hidden=sv);
+ $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','karte','pistenplan'].forEach(i=>$(i).hidden=sv);
  document.querySelectorAll('[data-race]').forEach(e=>e.hidden=!rc);$('eh2').textContent=rc?'Renntag':'Trainingstag';$('dlab').textContent=rc?'Renndatum':'Datum';$('tlab').textContent=rc?'Startzeit (Lauf 1)':'Trainingsbeginn';
  if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);setWahl(wahl);mapKey='';}
 // Race Day Preparation: Rennen aus der Ausschreibung wählen oder nur Piste und eigene Angaben
@@ -826,7 +829,7 @@ function setArea(a){area=a;const sv=a==='service',rc=a==='race';document.querySe
 function setWahl(w){wahl=w;const rc=area==='race',a=w==='aus';document.querySelectorAll('#wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));
  $('auswahl').hidden=$('auslead').hidden=!rc||!a;$('qcard').hidden=rc&&a;$('vwrap').style.order=rc&&!a?-1:'';
  $('racelab').textContent=a?'Rennen / Ausschreibung':'Name des Rennens (optional)';
- $('wahltxt').textContent=a?'Kategorie und Rennen wählen: Datum, Disziplin, Startzeiten und Piste werden ausgefüllt.':'Piste suchen oder aus der Liste wählen, dann Datum, Disziplin und Startzeit selbst eintragen.'}
+ $('wahltxt').textContent=a?'Kategorie und Rennen wählen: Datum, Disziplin, Startzeiten und Piste werden ausgefüllt.':'Skigebiet oder Piste suchen oder aus der Liste wählen, dann Datum, Disziplin und Startzeit selbst eintragen.'}
 
 /* ---------- Wetter ---------- */
 /* ---------- Skihallen: Hallenklima von der Website der Halle ---------- */
