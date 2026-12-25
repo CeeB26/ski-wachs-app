@@ -286,6 +286,8 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <p class="lead" id="sumlead">Datum, Piste und Disziplin wählen, dann Wetter laden oder Messwerte eintragen.</p>
 <div class="chain" id="chain"></div>
 <div id="better"></div>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="alleo" aria-controls="alle"> Alle Wachsoptionen anzeigen (auch nicht auf Lager)</label>
+<div id="alle"></div>
 <div class="row"><button type="button" id="copy">Zusammenfassung kopieren</button><span class="small" id="copied"></span></div>
 </section>
 
@@ -859,7 +861,7 @@ let disc='SL',WX=null;
 const effTime=()=>{const t=$('time').value||'10:00',b=num('bib'),s=num('intv');if(!b||!s||area!=='race')return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
 $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
-const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','ozeig','mzeig',...OV];
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','alleo','ozeig','mzeig',...OV];
 const showPr=()=>{const pz=$('pzeig').checked;$('preise').hidden=$('pquell').hidden=!pz;$('inv').classList.toggle('ohnepreis',!pz);$('ovein').hidden=!$('ozeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
 let HALL=null,struk='mittel',wahl='aus';
@@ -1046,8 +1048,8 @@ function render(){
  $('snowwhy').textContent=st.why+($('lsn').value?' Überschrieben durch Beobachtung: '+SN[$('lsn').value]+'.':'');
  // Ergebnisse
  const L=TRAIN()?[['trbase'],['trfin','optional']]:layersFor(disc);
- if(!cs.length){['kb','plan','chain','better'].forEach(i=>$(i).innerHTML='');window._sum='';$('sumlead').textContent='Wetter laden oder unter „Override Weather Data“ mindestens eine Lufttemperatur eintragen.';return}
- const chain=[],plan=[],bet=[],kb=[],only=$('ost').checked;
+ if(!cs.length){['kb','plan','chain','better','alle'].forEach(i=>$(i).innerHTML='');window._sum='';$('sumlead').textContent='Wetter laden oder unter „Override Weather Data“ mindestens eine Lufttemperatur eintragen.';return}
+ const chain=[],plan=[],bet=[],alle=[],kb=[],only=$('ost').checked;
  const optH=(x,best,all,key)=>`<div class="opt${best?' best':''}"><div class="nm"><span class="mk" style="background:${MK[x.p.mk]}"></span>${farbName(x.p.n)}${x.p.st?' <span class="tag ok">im Lager</span>':` <span class="tag no">nicht im Lager${x.p.stn?' · '+x.p.stn:''}</span>`}${all?' <span class="tag all">passt für alle</span>':''}</div>
   <div class="sc"><div class="bar"><i style="left:0;width:${Math.round(x.s*100)}%"></i></div>${Math.round(x.s*100)}</div>
   <div class="pr">${packTxt(x.p)}</div>
@@ -1057,6 +1059,7 @@ function render(){
   kb.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${LAYERS[l].w}${pts.every(x=>x.ok)?' · '+(fits.size===1?'1 Wachs passt':fits.size+' Wachse passen')+' für alle drei Messpunkte':''}</small></h3><div class="pts">`+pts.map(x=>{
    const R=x.ok?rank(l,x.c,disc,only):[],key=l+x.k,rest=R.slice(2);
    return `<div class="pt"><h4>${x.n}${hAt(x.k)!=null?' · '+hAt(x.k)+' m':''}</h4><p class="small">${x.ok?`Luft ${sgn(x.c.air)} °C · Schnee ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C · ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}${x.own?' · <b>mit Messwerten</b>':''}`:'keine Werte'}</p>${R.slice(0,2).map((o,i)=>optH(o,i===0,fits.has(o.p.id))).join('')||(x.ok?'<p class="small">Kein passendes Wachs bei dieser Auswahl.</p>':'<p class="small">Wetter laden oder Messwerte eintragen.</p>')}${rest.length?`<details data-k="${key}"${openD.has(key)?' open':''}><summary>${rest.length} weitere${rest.length===1?' Option':' Optionen'}</summary>${rest.map(o=>optH(o,false,fits.has(o.p.id))).join('')}</details>`:''}</div>`}).join('')+'</div></div>');
+  if($('alleo').checked){const nl=Ac.filter(x=>!x.p.st).length;alle.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${Ac.length?`${Ac.length-nl} im Lager, ${nl} nicht im Lager`:'keine passenden Wachse'}</small></h3>${Ac.map((x,i)=>optH({...x,why:(x.r[1]||x.r[0]).why},i===0,x.fit)).join('')}</div>`)}
   if(a&&!a.p.st&&(!b||a.s-b.s>=.08))bet.push(`<div class="better"><b>Besser, nicht im Lager (${LAYERS[l].t}):</b> ${farbName(a.p.n)}, Wertung ${Math.round(a.s*100)}${b?' statt '+Math.round(b.s*100):', im Lager nichts Passendes'}. ${packTxt(a.p)}</div>`);
   if(b&&b.s<.55)bet.push(`<div class="better"><b>${LAYERS[l].t}:</b> Das beste Lagerprodukt passt nur mäßig (${Math.round(b.s*100)}). Bereich prüfen oder Nachkauf erwägen.</div>`);
   if(b){chain.push(`<div><small>${LAYERS[l].t}${opt?' (optional)':''}</small>${farbName(b.p.n)}${b.fit?' <span class="tag all">passt für alle</span>':''}<small>Wertung ${Math.round(b.s*100)}${b.r.length===3?' · Start '+Math.round(b.r[0].s*100)+' / Zone '+Math.round(b.r[1].s*100)+' / Ziel '+Math.round(b.r[2].s*100):''}</small></div>`);plan.push({l,opt,p:b.p})}
@@ -1065,7 +1068,7 @@ function render(){
  // Lauf 2 (Prognose zur zweiten Startzeit, ebenfalls Kompromiss über alle Messpunkte)
  let l2=null;const C2=cs2&&!TRAIN()?cs2[1]:null;
  if(C2){const B2=rankC('liquid',cs2,disc,true);if(B2[0]){l2=B2[0].p;chain.push(`<div><small>Lauf 2 (${esc($('time2').value)}, ${sgn(C2.air)} °C)</small>${esc(l2.n)}</div>`)}}
- $('kb').innerHTML=kb.join('');$('chain').innerHTML=chain.join('');$('better').innerHTML=bet.join('');
+ $('kb').innerHTML=kb.join('');$('chain').innerHTML=chain.join('');$('better').innerHTML=bet.join('');$('alle').innerHTML=alle.length?'<p class="small" style="margin:8px 0 0">Alle zu den Bedingungen passenden Wachse, bestes zuerst. Wertung: Durchschnitt über die Messpunkte. Der empfohlene Aufbau oben und die Arbeitsschritte bleiben beim Lager.</p>'+alle.join(''):'';
  $('kb').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>d.open?openD.add(d.dataset.k):openD.delete(d.dataset.k)));
  $('sumlead').textContent=`${TRAIN()?'Training – ':''}${DN[disc]} · ${venue().n} · ${$('date').value.split('-').reverse().join('.')} · ${SN[K.type]}. Bester Kompromiss je Schicht aus dem Lager, Durchschnitt über ${cs.length===3?'alle drei Messpunkte':cs.length===1?'einen Messpunkt':cs.length+' Messpunkte'}:`;
  // Plan
@@ -1456,7 +1459,7 @@ $('mzeig').addEventListener('change',()=>{$('inv').classList.toggle('nurlager',!
 $('inv').addEventListener('click',e=>{const kb=e.target.closest('button[data-kb]');if(kb){const i=kb.dataset.kb;offenKB.has(i)?offenKB.delete(i):offenKB.add(i);drawInv(true);$('inv').querySelector(`button[data-kb="${CSS.escape(i)}"]`).focus({preventScroll:true});return}
  const b=e.target.closest('button[data-mk]');if(!b)return;const m=b.dataset.mk;offenMK.has(m)?offenMK.delete(m):offenMK.add(m);drawInv(true);$('inv').querySelector(`button[data-mk="${m}"]`).focus()});
 $('inv').addEventListener('change',e=>{const i=e.target,o=PO[i.dataset.id]||(PO[i.dataset.id]={});if(i.value===''||Number(i.value)<0)delete o[i.dataset.k];else o[i.dataset.k]=Number(i.value);if(!Object.keys(o).length)delete PO[i.dataset.id];savePO();drawInv(true);render()});
-['race','time','bib','intv','time2','inj','cam','lst','lsn','ost',...OV].forEach(i=>$(i).addEventListener('input',render));
+['race','time','bib','intv','time2','inj','cam','lst','lsn','ost','alleo',...OV].forEach(i=>$(i).addEventListener('input',render));
 $('lclr').addEventListener('click',()=>{clearOV();render()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window._sum||'');$('copied').textContent='Kopiert.'}catch(e){$('copied').textContent='Kopieren nicht möglich.'}});
 $('newp').addEventListener('click',()=>{$('pf').reset();$('pres').innerHTML='';$('dlg').showModal()});
