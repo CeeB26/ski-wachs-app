@@ -36,6 +36,7 @@ button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .chk{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)}
 .chk input{width:22px;min-height:22px;margin:0}
+#preise{margin-top:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .msg{padding:10px 14px;border-radius:8px;background:var(--ice);margin-top:12px}
 .msg.err{background:light-dark(#fdecee,#3a1519)}
@@ -150,23 +151,23 @@ header .wrap{width:100%}header p{max-width:52ch;opacity:1}
 <body>
 <header><div class="wrap">
 <h1>Rennwachs-Wahl</h1>
-<p>Service, Training oder Wettbewerb wählen – daraus das passende fluorfreie Wachs aus Wissensbank und Lager, mit Preisen und Arbeitsschritten.</p>
+<p>Wettbewerb, Training oder Base Service wählen – daraus das passende fluorfreie Wachs aus Wissensbank und Lager, mit Preisen und Arbeitsschritten.</p>
 </div></header>
 
 <main class="wrap">
 <section id="bereich">
 <h2>Bereich</h2>
 <div class="areas" id="area">
- <button type="button" data-a="service"><b>Service</b><span>Neue oder frisch geschliffene Ski, kein Wettkampf</span></button>
- <button type="button" data-a="training"><b>Training</b><span>Mit Skigebiet und Wetter, Trainingswachs</span></button>
  <button type="button" data-a="race"><b>Wettbewerb</b><span>Mit Skigebiet, Rennen und Wetter</span></button>
+ <button type="button" data-a="training"><b>Training</b><span>Mit Skigebiet und Wetter, Trainingswachs</span></button>
+ <button type="button" data-a="service"><b>Base Service</b><span>Neue oder frisch geschliffene Ski, kein Wettkampf</span></button>
 </div>
 <div style="margin-top:16px"><label>Hersteller <span class="small">– alle werden verwendet, einzelne lassen sich abwählen</span></label><div class="mks" id="mks"></div><p class="small" id="mkmsg"></p></div>
 </section>
 
 <section id="service" hidden>
 <div class="svcfoto" role="img" aria-label="Frisch geschliffene Ski an der Schleifmaschine"></div>
-<h2>Service: Grundpräparation nach dem Schliff</h2>
+<h2>Base Service: Grundpräparation nach dem Schliff</h2>
 <p class="lead">Für neue und frisch geschliffene Ski, ohne Wetter. Abläufe und Temperaturen laut Hersteller (Referenz v4.2). Zuerst stehen die Abläufe, die du am vollständigsten aus dem Lager machen kannst.</p>
 <div style="margin-bottom:8px"><label>Struktur des Belags</label><div class="seg" id="struk"><button type="button" data-s="mittel">fein / mittel</button><button type="button" data-s="grob">grob (warm)</button></div></div>
 <div id="svc"></div>
@@ -293,10 +294,13 @@ header .wrap{width:100%}header p{max-width:52ch;opacity:1}
 
 <section id="lager">
 <h2>Lager mit Preisen</h2>
-<p class="lead">Lagerstand 23.12.2026. EVP inkl. MwSt., Händler-EK netto ohne MwSt. „ca.“ = geschätzt. Trägst du einen echten Preis ein, gilt er überall in der App; Feld leeren stellt den Vorschlag wieder her.</p>
+<label class="chk"><input type="checkbox" id="pzeig" aria-controls="preise"> Preisliste anzeigen</label>
+<div id="preise" hidden>
+<p class="lead">Lagerstand 23.12.2026. EVP inkl. MwSt., Händler-EK netto ohne MwSt. „ca.“ = geschätzt. Trägst du einen echten Preis ein, bleibt er auf diesem Gerät gespeichert; Feld leeren stellt den Vorschlag wieder her.</p>
 <div class="row" style="margin:0 0 10px"><label for="rab" style="margin:0">Händlerrabatt für den geschätzten EK (%)</label><input type="number" id="rab" min="0" max="90" step="1" inputmode="numeric" style="width:6em;margin:0"><span class="small">EK ca. = EVP ohne 20 % MwSt., minus Rabatt</span></div>
 <div class="scroll"><table class="inv" id="inv"></table></div>
 <p class="small">Preisquellen (24.12.2026): Swix und Vola laut Hersteller-Shop. Toko und Holmenkol: UVP laut Händler, sonst geschätzt. Maplus: geschätzt nach einem Händlerpreis ohne MwSt. Preise gelten für die angegebene Packung.</p>
+</div>
 </section>
 </main>
 
@@ -547,7 +551,7 @@ let PO={},RAB=40;try{const o=JSON.parse(localStorage.getItem('rw-preise')||'{}')
 const savePO=()=>{try{localStorage.setItem('rw-preise',JSON.stringify({p:PO,r:RAB}))}catch(e){}};
 const eur=v=>v.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function priceOf(p){const b=p.pr||PRICE(p)||{pk:'–',v:null},o=PO[p.id]||{},evp=o.evp??b.v,ek=o.ek??(evp==null?null:evp/1.2*(1-RAB/100));return{pk:b.pk,evp,evpCa:o.evp==null&&!!b.ca,ek,ekCa:o.ek==null}}
-const priceTxt=p=>{const x=priceOf(p);return x.evp==null?'':`EVP ${x.evpCa?'ca. ':''}${eur(x.evp)} · EK ${x.ekCa?'ca. ':''}${eur(x.ek)} · ${x.pk}`};
+const packTxt=p=>{const k=priceOf(p).pk;return k==='–'?'':'Packung '+k};   // Preise stehen nur in der Preisliste
 /* ---------- Primary Effect Zone: flachster Abschnitt (mind. 150 m) der Pistenlinie laut OpenSkiMap, Stand 24.12.2026: [Höhe, Gefälle %, Breite, Länge] ---------- */
 const PEZ={p1:[1333,9.1,47.43355,12.37001],p3:[1991,12.2,46.57821,7.94003],p4:[895,17.2,47.26495,14.68703],p5:[1355,12.4,47.68084,14.16545],p6:[913,19.6,47.60506,15.75803],p7:[2075,15.2,46.51424,12.04528],p8:[1839,7.2,46.86557,12.78676],p9:[2047,18.3,44.95528,6.88421],p10:[2101,6.9,46.18102,7.36633],'r-vcg':[2269,24.3,45.27236,6.93049],'r-bach':[970,5.6,49.27746,20.30967],'r-suga':[1349,17.6,36.51567,138.31664],'r-pila-lb':[2594,5.4,45.65682,7.30289],'r-pila-bo':[1996,14.9,45.68334,7.31743],'r-pila-nv':[2028,13.2,45.67278,7.3111],'r-reit-sg':[1647,15.9,47.36317,13.58911],'r-reit-gs':[1647,15.9,47.36317,13.58911],'r-lienz-fa':[1882,6.4,46.86604,12.79395],'r-vt':[2662,17.4,45.29528,6.60082],'r-form':[1935,21.9,42.75769,-0.38289],'r-lack':[1068,25.4,47.85942,15.15756]};
 let PZO={};try{PZO=JSON.parse(localStorage.getItem('rw-pez')||'{}')}catch(e){} // von Hand gesetzte Höhen je Piste
@@ -638,7 +642,8 @@ let disc='SL',WX=null;
 const effTime=()=>{const t=$('time').value||'10:00',b=num('bib'),s=num('intv');if(!b||!s||area!=='race')return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
 $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
-const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost',...OV];
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','pzeig',...OV];
+const showPr=()=>{$('preise').hidden=!$('pzeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
 let HALL=null,struk='mittel';
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -651,7 +656,7 @@ function restore(){let o={};try{o=JSON.parse(localStorage.getItem('rw-state')||'
  fillVenues();ids.forEach(i=>{if(o[i]!==undefined){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}});
  area=o.area||(o.train?'training':'race');struk=o.struk||'mittel';
  if(o.disc)disc=o.disc;if(!$('date').value)$('date').value=ymd(new Date(Date.now()+864e5));
- if(!$('hs').value)applyVenue();setPez();setDisc(disc);setArea(area)}
+ if(!$('hs').value)applyVenue();setPez();setDisc(disc);setArea(area);showPr()}
 function fillVenues(){const cur=$('venue').value;$('venue').innerHTML=(own.length?'<optgroup label="Eigene Pisten">'+own.map(v=>`<option value="${esc(v.id)}">${esc(v.n)}</option>`).join('')+'</optgroup>':'')+'<optgroup label="Vorlagen (Richtwerte)">'+PRESET.map(v=>`<option value="${v.id}">${esc(v.n)}</option>`).join('')+'</optgroup>';if(cur&&allV().some(v=>v.id===cur))$('venue').value=cur}
 const venue=()=>allV().find(v=>v.id===$('venue').value)||PRESET[0];
 function applyVenue(){const v=venue();$('hs').value=v.hs;$('hz').value=v.hz;$('inj').checked=!!v.inj;$('cam').checked=false;clearOV();HALL=null;setPez();noteVenue()}
@@ -822,14 +827,14 @@ function render(){
  const chain=[],plan=[],bet=[],kb=[],only=$('ost').checked;
  const optH=(x,best,all,key)=>`<div class="opt${best?' best':''}"><div class="nm"><span class="mk" style="background:${MK[x.p.mk]}"></span>${esc(x.p.n)}${x.p.st?' <span class="tag ok">im Lager</span>':` <span class="tag no">nicht im Lager${x.p.stn?' · '+x.p.stn:''}</span>`}${all?' <span class="tag all">passt für alle</span>':''}</div>
   <div class="sc"><div class="bar"><i style="left:0;width:${Math.round(x.s*100)}%"></i></div>${Math.round(x.s*100)}</div>
-  <div class="pr">${priceTxt(x.p)}</div>
+  <div class="pr">${packTxt(x.p)}</div>
   <div class="why">${esc(x.p.art)}${x.p.t?' · '+rng(x.p.t)+(x.p.b==='snow'?' Schnee':x.p.b==='air'?' Luft':''):''} — ${esc(x.why.join(' · '))}</div></div>`;
  for(const [l,opt] of L){
   const Ac=rankC(l,cs,disc,false),b=rankC(l,cs,disc,true)[0],a=Ac[0],fits=new Set(Ac.filter(x=>x.fit).map(x=>x.p.id));
   kb.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${LAYERS[l].w}${pts.every(x=>x.ok)?' · '+(fits.size===1?'1 Wachs passt':fits.size+' Wachse passen')+' für alle drei Messpunkte':''}</small></h3><div class="pts">`+pts.map(x=>{
    const R=x.ok?rank(l,x.c,disc,only):[],key=l+x.k,rest=R.slice(2);
    return `<div class="pt"><h4>${x.n}${hAt(x.k)!=null?' · '+hAt(x.k)+' m':''}</h4><p class="small">${x.ok?`Luft ${sgn(x.c.air)} °C · Schnee ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C · ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}${x.own?' · <b>mit Messwerten</b>':''}`:'keine Werte'}</p>${R.slice(0,2).map((o,i)=>optH(o,i===0,fits.has(o.p.id))).join('')||(x.ok?'<p class="small">Kein passendes Wachs bei dieser Auswahl.</p>':'<p class="small">Wetter laden oder Messwerte eintragen.</p>')}${rest.length?`<details data-k="${key}"${openD.has(key)?' open':''}><summary>${rest.length} weitere${rest.length===1?' Option':' Optionen'}</summary>${rest.map(o=>optH(o,false,fits.has(o.p.id))).join('')}</details>`:''}</div>`}).join('')+'</div></div>');
-  if(a&&!a.p.st&&(!b||a.s-b.s>=.08))bet.push(`<div class="better"><b>Besser, nicht im Lager (${LAYERS[l].t}):</b> ${esc(a.p.n)}, Wertung ${Math.round(a.s*100)}${b?' statt '+Math.round(b.s*100):', im Lager nichts Passendes'}. ${priceTxt(a.p)}</div>`);
+  if(a&&!a.p.st&&(!b||a.s-b.s>=.08))bet.push(`<div class="better"><b>Besser, nicht im Lager (${LAYERS[l].t}):</b> ${esc(a.p.n)}, Wertung ${Math.round(a.s*100)}${b?' statt '+Math.round(b.s*100):', im Lager nichts Passendes'}. ${packTxt(a.p)}</div>`);
   if(b&&b.s<.55)bet.push(`<div class="better"><b>${LAYERS[l].t}:</b> Das beste Lagerprodukt passt nur mäßig (${Math.round(b.s*100)}). Bereich prüfen oder Nachkauf erwägen.</div>`);
   if(b){chain.push(`<div><small>${LAYERS[l].t}${opt?' (optional)':''}</small>${esc(b.p.n)}${b.fit?' <span class="tag all">passt für alle</span>':''}<small>Wertung ${Math.round(b.s*100)}${b.r.length===3?' · Start '+Math.round(b.r[0].s*100)+' / Zone '+Math.round(b.r[1].s*100)+' / Ziel '+Math.round(b.r[2].s*100):''}</small></div>`);plan.push({l,opt,p:b.p})}
   else chain.push(`<div style="border-color:var(--warn)"><small>${LAYERS[l].t}${opt?' (optional)':''}</small>nicht im Lager${a?' – '+esc(a.p.n):''}</div>`);
@@ -862,7 +867,7 @@ function drawService(){
  const R=SERVICE(struk==='grob').filter(x=>!MKOFF.has(x.mk)).map((x,i)=>({...x,i,q:x.use.filter(has).length/x.use.length})).sort((a,b)=>b.q-a.q||a.i-b.i);
  const card=(x,best)=>`<div class="step"${best?' style="border:2px solid var(--red)"':''}><h3><span class="mk" style="background:${MK[x.mk]}"></span>${esc(x.n)} ${x.q===1?'<span class="tag ok">alles im Lager</span>':x.q?'<span class="tag no">teilweise im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</h3>
   <div class="when">Durchgänge: ${esc(x.dur)}</div><ol>${x.ol.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>
-  <table>${x.use.map(p=>`<tr><td>${esc(p.n)} ${has(p)?'<span class="tag ok">im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</td><td>${priceTxt(p)}</td></tr>`).join('')}</table>
+  <table>${x.use.map(p=>`<tr><td>${esc(p.n)} ${has(p)?'<span class="tag ok">im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</td><td>${packTxt(p)}</td></tr>`).join('')}</table>
   <div class="meta" style="margin-top:6px">${esc([x.alt,x.note].filter(Boolean).join(' '))}${struk==='grob'&&x.mk!=='Swix'?' Zur groben Struktur nennt der Hersteller keinen eigenen Ablauf.':''}</div></div>`;
  $('svc').innerHTML=R.length?`<div class="plan">${R.slice(0,2).map((x,i)=>card(x,i===0)).join('')}</div>`+(R.length>2?`<details${openD.has('svc')?' open':''}><summary>${R.length-2} weitere Abläufe</summary><div class="plan">${R.slice(2).map(x=>card(x)).join('')}</div></details>`:''):'<p class="small">Kein Hersteller ausgewählt.</p>';
  $('svc').querySelector('details')?.addEventListener('toggle',e=>e.target.open?openD.add('svc'):openD.delete('svc'));
@@ -1194,6 +1199,7 @@ $('hp').addEventListener('change',()=>{const v=venue(),x=num('hp'),hs=num('hs'),
 document.querySelectorAll('#area button').forEach(b=>b.addEventListener('click',()=>{setArea(b.dataset.a);render()}));
 document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
 $('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
+$('pzeig').addEventListener('change',()=>{showPr();save()});
 $('inv').addEventListener('change',e=>{const i=e.target,o=PO[i.dataset.id]||(PO[i.dataset.id]={});if(i.value===''||Number(i.value)<0)delete o[i.dataset.k];else o[i.dataset.k]=Number(i.value);if(!Object.keys(o).length)delete PO[i.dataset.id];savePO();drawInv(true);render()});
 ['race','time','bib','intv','time2','inj','cam','lst','lsn','ost',...OV].forEach(i=>$(i).addEventListener('input',render));
 $('lclr').addEventListener('click',()=>{clearOV();render()});
