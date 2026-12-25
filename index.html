@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rennwachs-Wahl</title>
+<meta name="claude:search" content="Rennwachs-Wahl für den alpinen Skirennlauf: Datum, Skiort, Piste und Disziplin eingeben, Bergwetter für Start- und Zielhöhe laden und Live-Messwerte eintragen. Die App wählt fluorfreie Basis-, Renn- und Finish-Wachse aus einer Wachs-Wissensbank und aus dem eigenen Lager und zeigt die Arbeitsschritte der Präparation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7fa,#0c141b);--card:light-dark(#ffffff,#13202b);--ink:light-dark(#0e1a24,#e6eef4);--mut:light-dark(#566573,#93a4b2);
+--line:light-dark(#d5e0e8,#24384a);--red:#d7192d;--blue:light-dark(#1d5fbf,#5b9cf0);--ice:light-dark(#e3eef6,#172a3a);
+--ok:light-dark(#0f7a4b,#4fd19a);--warn:light-dark(#a35a00,#f0b35a);--best:light-dark(#fff1f2,#2a1418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px;margin-bottom:6px}h3{font-size:21px}
+header{background:var(--red);color:#fff;padding:26px 16px 22px}
+header p{margin:6px 0 0;max-width:70ch;opacity:.95}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+.lead{color:var(--mut);margin:0 0 14px;max-width:75ch}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-top:4px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)}
+.chk input{width:22px;min-height:22px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.msg{padding:10px 14px;border-radius:8px;background:var(--ice);margin-top:12px}
+.msg.err{background:light-dark(#fdecee,#3a1519)}
+.cond{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:12px 0}
+.k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.k b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;hyphens:auto}
+.k span{font-size:13px;color:var(--mut)}
+.k.live{border-color:var(--red)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--ice);margin-left:4px;vertical-align:middle}
+.tag.red{background:var(--red);color:#fff}.tag.no{background:light-dark(#fdebd0,#3b2a10);color:var(--warn)}.tag.ok{background:light-dark(#dff3ea,#123326);color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.hist{display:grid;gap:4px;margin-top:8px}
+.hr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em 4em;gap:8px;align-items:center;font-size:14px}
+.bar{position:relative;height:16px;background:var(--ice);border-radius:4px}
+.bar i{position:absolute;top:2px;bottom:2px;border-radius:3px;background:var(--blue)}
+.bar .z{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.layer{margin-top:16px}
+.layer h3{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.layer h3 small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:4px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:6px}
+.opt.best{border:2px solid var(--red);background:var(--best)}
+.opt .nm{font-weight:600}
+.opt .why{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.mk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.sc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.sc .bar{flex:1;height:8px}.sc .bar i{top:0;bottom:0;background:var(--ok)}
+.better{margin-top:6px;padding:8px 12px;border-left:4px solid var(--warn);background:light-dark(#fff7ea,#2b2112);font-size:15px;border-radius:0 8px 8px 0}
+.chain{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chain div{background:var(--card);border:2px solid var(--red);border-radius:10px;padding:8px 12px}
+.chain small{display:block;color:var(--mut);font-size:13px}
+.plan{counter-reset:p;display:grid;gap:12px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.step h3{font-size:22px}
+.step .when{color:var(--red);font-weight:600;font-size:15px}
+.step ol{margin:8px 0 6px;padding-left:22px}
+.step .meta{font-size:14px;color:var(--mut)}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:560px;width:calc(100% - 24px)}
+dialog::backdrop{background:#0008}
+.res{list-style:none;padding:0;margin:8px 0}
+.res li button{width:100%;text-align:left;margin-top:4px;font-weight:500}
+.small{font-size:13px;color:var(--mut)}
+.plist{max-height:360px;overflow-y:auto;display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.plist li button{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.plist li button small{color:var(--mut);font-weight:500;white-space:nowrap}
+.mapcard{margin-top:10px;padding:12px}
+#map,#gmap{width:100%;height:320px;border:0;border-radius:8px;margin-top:10px;background:var(--ice)}
+#map .leaflet-control-layers{font:14px Barlow,sans-serif}
+#plancard h3{font-size:24px}
+#pview{position:relative;margin-top:10px;border-radius:8px;overflow:hidden;background:var(--ice);touch-action:none}
+#pcv{display:block;width:100%;height:420px;cursor:grab}
+#pcv.mark{cursor:crosshair}
+#pempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;margin:0}
+#pempty[hidden],[hidden]{display:none!important}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;font-size:16px}
+@media(max-width:600px){#pcv{height:340px}}
+.lbl{font:600 13px Barlow,sans-serif;background:#fff;color:#0e1a24;border:0;box-shadow:0 1px 4px #0004}
+.dif{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;flex:none}
+footer{padding:20px 0 40px;font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.opt,.step{transition:border-color .2s}}
+@media(max-width:600px){table{font-size:13px}.hr{grid-template-columns:4.6em minmax(0,1fr) 4.2em 3.4em;font-size:13px}}
+.areas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:4px}
+.areas button{text-align:left;padding:12px 16px;border-width:2px;line-height:1.3}
+.areas button b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.areas button span{font-size:14px;font-weight:500;color:var(--mut)}
+.areas button[aria-pressed=true]{border-color:var(--red);background:var(--best)}
+.mks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mks label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.mks input{width:20px;min-height:20px;margin:0}
+.mks label:not(:has(input:checked)){color:var(--mut);text-decoration:line-through;background:none}
+#override{border:0;padding:26px 0}
+.ovr{background:light-dark(#fff2cf,#2f2509);border:2px solid light-dark(#dc9a00,#b98514);border-radius:14px;padding:18px}
+.ovr .lead{color:var(--ink)}
+.mps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mp h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.mp h3 small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.mf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 12px;align-items:end;margin-top:10px}
+.mf .fc{font-size:14px;line-height:1.35;padding-bottom:4px}
+.mf .fc b{font-size:16px}
+.mf .fc span{display:block;color:var(--mut)}
+.mf .fc .dl{color:var(--warn);font-weight:600}
+.mf input.set{border:2px solid light-dark(#dc9a00,#e0a92e);font-weight:600}
+.pts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:8px;align-items:start}
+.pt>h4{margin:0;font:700 18px/1.2 "Barlow Condensed",sans-serif}
+.pt>p{margin:2px 0 0}
+.opt .pr{grid-column:1/-1;font-size:14px}
+.tag.all{background:light-dark(#dde9fb,#152c4d);color:var(--blue)}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blue)}
+details>summary::before{content:"▸";margin-right:8px}details[open]>summary::before{content:"▾"}
+.inv input{width:7em;min-height:36px;margin:0;padding:4px 8px}
+.inv td.n{white-space:nowrap}
+@media(max-width:600px){.inv input{width:4.6em}.inv th,.inv td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Rennwachs-Wahl</h1>
+<p>Service, Training oder Wettbewerb wählen – daraus das passende fluorfreie Wachs aus Wissensbank und Lager, mit Preisen und Arbeitsschritten.</p>
+</div></header>
+
+<main class="wrap">
+<section id="bereich">
+<h2>Bereich</h2>
+<div class="areas" id="area">
+ <button type="button" data-a="service"><b>Service</b><span>Neue oder frisch geschliffene Ski, kein Wettkampf</span></button>
+ <button type="button" data-a="training"><b>Training</b><span>Mit Skigebiet und Wetter, Trainingswachs</span></button>
+ <button type="button" data-a="race"><b>Wettbewerb</b><span>Mit Skigebiet, Rennen und Wetter</span></button>
+</div>
+<div style="margin-top:16px"><label>Hersteller <span class="small">– alle werden verwendet, einzelne lassen sich abwählen</span></label><div class="mks" id="mks"></div><p class="small" id="mkmsg"></p></div>
+</section>
+
+<section id="service" hidden>
+<h2>Service: Grundpräparation nach dem Schliff</h2>
+<p class="lead">Für neue und frisch geschliffene Ski, ohne Wetter. Abläufe und Temperaturen laut Hersteller (Referenz v4.2). Zuerst stehen die Abläufe, die du am vollständigsten aus dem Lager machen kannst.</p>
+<div style="margin-bottom:8px"><label>Struktur des Belags</label><div class="seg" id="struk"><button type="button" data-s="mittel">fein / mittel</button><button type="button" data-s="grob">grob (warm)</button></div></div>
+<div id="svc"></div>
+<p class="small">Den Belag vor dem ersten Wachsen ganz trocknen lassen. Nur fluorfreie Bürsten, Fleeces und Eisen verwenden. Beim Bügeln die mittlere Klemme des Skispanners lösen, weil sich der Ski durch die Wärme ausdehnt.</p>
+</section>
+
+<section id="eingabe">
+<h2 id="eh2">Renntag</h2>
+<p class="lead" data-race>Startzeiten der Durchgänge stehen in der Ausschreibung: <a href="https://www.skizeit.at" target="_blank" rel="noopener">skizeit.at</a> · <a href="https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html" target="_blank" rel="noopener">FIS-Kalender (fis-ski.com)</a>. Das Wetter wird genau für diese Stunden ausgewertet.</p>
+<div class="card" style="margin-bottom:14px">
+ <label for="q">Skiort oder Piste suchen</label>
+ <form class="row" id="qf" style="margin-top:4px"><input id="q" style="flex:1 1 260px" placeholder="z. B. Kitzbühel Streif, Hinterstoder, Reiteralm" autocomplete="off"><button type="submit" class="pri" id="qs">Suchen</button></form>
+ <p class="small" id="qmsg">Sucht Skigebiet, Lift oder Piste weltweit (OpenSkiMap, ergänzt durch OpenStreetMap) und übernimmt Start- und Zielhöhe. Am besten Gebiet + Pistenname eingeben, z. B. „Levi Black“. Gewählte Pisten werden unter „Eigene Pisten“ gespeichert.</p>
+ <div id="qplaces" class="seg"></div>
+ <div id="qpanel" hidden>
+  <div class="row"><input id="qfilter" style="flex:1 1 220px" placeholder="Pisten filtern" autocomplete="off" aria-label="Pisten filtern"><span class="small" id="qcount"></span></div>
+  <ul class="res plist" id="qpistes"></ul>
+ </div>
+</div>
+<div class="grid">
+ <div data-race style="grid-column:1/-1"><div class="row" style="justify-content:space-between;align-items:end"><label for="rsel">Rennen aus den Ausschreibungen</label><label class="small" style="font-weight:400">Meine Masters-Kategorie <select id="rcat" style="width:auto;display:inline-block;padding:2px 6px"><option>A</option><option>B</option><option>C</option><option>D</option><option value="">alle</option></select></label></div><select id="rsel"></select></div>
+ <p class="small" id="rnote" style="grid-column:1/-1;margin:0"></p>
+ <div data-race><label for="race">Rennen / Ausschreibung</label><input id="race" placeholder="z. B. FIS RS Damen"></div>
+ <div><label for="date" id="dlab">Renndatum</label><input type="date" id="date"></div>
+ <div><label for="time" id="tlab">Startzeit (Lauf 1)</label><input type="time" id="time" value="10:00" step="300"></div>
+ <div data-race><label for="bib">Startnummer (wenn Startliste da)</label><input type="number" id="bib" min="1" inputmode="numeric" placeholder="optional"></div>
+ <div data-race><label for="intv">Startintervall (Sekunden)</label><input type="number" id="intv" min="0" inputmode="numeric" placeholder="z. B. 60"></div>
+ <div id="t2wrap"><label for="time2">Startzeit Lauf 2</label><input type="time" id="time2" value="13:00" step="300"></div>
+ <div><label for="venue">Skiort / Piste</label><select id="venue"></select></div>
+ <div><label for="hs">Starthöhe (m)</label><input type="number" id="hs" inputmode="numeric"></div>
+ <div><label for="hp">Primary Effect Zone (m)</label><input type="number" id="hp" inputmode="numeric"></div>
+ <div><label for="hz">Zielhöhe (m)</label><input type="number" id="hz" inputmode="numeric"></div>
+</div>
+<div style="margin-top:12px"><label>Disziplin</label>
+ <div class="seg" id="disc">
+  <button type="button" data-d="SL">Slalom</button><button type="button" data-d="RS">Riesenslalom</button><button type="button" data-d="SG">Super-G</button><button type="button" data-d="AF">Abfahrt</button>
+ </div>
+</div>
+<div class="row">
+ <label class="chk"><input type="checkbox" id="inj"> Piste technisch beschneit / injiziert</label>
+ <label class="chk"><input type="checkbox" id="cam"> Webcam: nur die Piste ist weiß (= 100 % Kunstschnee)</label>
+ <button type="button" id="newp">Piste anlegen</button>
+ <button type="button" id="delp">Eigene Piste löschen</button>
+ <button type="button" class="pri" id="load">Wetter laden</button>
+</div>
+<p class="small" id="vnote"></p>
+<p class="small" id="pznote"></p>
+<div id="hallmsg" class="msg" hidden></div>
+<div class="card mapcard">
+ <div class="row" style="margin-top:0;justify-content:space-between">
+  <div class="seg" id="mtabs" style="margin:0"><button type="button" data-m="line" aria-pressed="true">Pistenkarte</button><button type="button" data-m="google" aria-pressed="false">Google Maps</button></div>
+  <a id="glink" href="#" target="_blank" rel="noopener">In Google Maps öffnen</a>
+ </div>
+ <div id="map"></div>
+ <iframe id="gmap" title="Google Maps" hidden loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+ <p class="small" id="mapnote"></p>
+</div>
+<div class="card mapcard" id="plancard">
+ <div class="row" style="margin-top:0;justify-content:space-between">
+  <h3>Offizieller Pistenplan</h3>
+  <div class="seg" style="margin:0">
+   <button type="button" id="pzc">Zur Strecke</button><button type="button" id="pza">Ganzer Plan</button><button type="button" id="pzi" aria-label="Hineinzoomen">+</button><button type="button" id="pzo" aria-label="Herauszoomen">−</button><button type="button" id="pmk">Strecke markieren</button>
+  </div>
+ </div>
+ <div id="pmbar" class="msg" hidden>Tippe die Strecke im Plan an – vom Start bis ins Ziel, ruhig mehrere Punkte entlang der Piste. Ziehen verschiebt, Mausrad oder +/− zoomt.
+  <div class="row"><button type="button" id="pmu">Letzten Punkt löschen</button><button type="button" class="pri" id="pmd">Fertig</button><button type="button" id="pmx">Abbrechen</button><span class="small" id="pmn"></span></div>
+ </div>
+ <div id="pview"><canvas id="pcv"></canvas><p id="pempty" class="small"></p></div>
+ <div class="row">
+  <label for="psel" style="margin:0">Plan für dieses Gebiet</label>
+  <select id="psel" style="width:auto;flex:1 1 220px;margin:0"></select>
+  <label class="btnlike" for="pdir">Pistenpläne einlesen</label><input type="file" id="pdir" webkitdirectory multiple hidden>
+  <label class="btnlike" for="pfile">Einzelnen Plan hochladen</label><input type="file" id="pfile" accept="image/*" hidden>
+ </div>
+ <p class="small" id="pnote"></p>
+</div>
+<div id="wmsg"></div>
+</section>
+
+<section id="wetter">
+<h2>Wetter &amp; Bedingungen</h2>
+<p class="lead" id="wlead">Noch kein Wetter geladen. Ohne Prognose rechnet die App nur mit deinen Messwerten.</p>
+<div class="cond" id="cond"></div>
+<div class="two">
+ <div><h3>Modelle zur Startzeit</h3><div class="scroll" id="models"></div></div>
+ <div><h3>Die 10 Tage davor (Zielhöhe)</h3><div class="hist" id="hist"></div><p class="small" id="snowwhy"></p></div>
+</div>
+</section>
+
+<section id="override">
+<div class="ovr">
+<h2>Override Weather Data</h2>
+<p class="lead">Eigene Messwerte haben Vorrang vor der Prognose, leere Felder nutzen die Prognose. Die Empfehlung wird bei jeder Eingabe sofort neu berechnet.</p>
+<div class="mps" id="mps"></div>
+<div class="grid" style="margin-top:12px">
+ <div><label for="lst">Feuchtestufe Schnee (Vola 1–8)</label><select id="lst"><option value="">automatisch</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+ <div><label for="lsn">Schneeart (Beobachtung)</label><select id="lsn"><option value="">automatisch</option><option value="neu">Neuschnee</option><option value="alt">alt / umgewandelt</option><option value="kunst">Kunstschnee / injiziert / eisig</option></select></div>
+</div>
+<div class="row"><button type="button" class="pri" id="lclr">Zurück zur Prognose</button><span class="small" id="ostat" role="status"></span></div>
+<p class="small">„ca.“ = Schneetemperatur geschätzt über den Taupunkt aus Luft und Luftfeuchte, denn die Wettermodelle liefern keine Schneetemperatur. Misst du Luft oder Feuchte, aber nicht den Schnee, wird die Schätzung mit deinen Messwerten gerechnet. Die Werte der Primary Effect Zone sind nach Höhe zwischen Start und Ziel berechnet.</p>
+</div>
+</section>
+
+<section id="ergebnis">
+<h2>Empfohlener Aufbau aus dem Lager</h2>
+<p class="lead" id="sumlead">Datum, Piste und Disziplin wählen, dann Wetter laden oder Messwerte eintragen.</p>
+<div class="chain" id="chain"></div>
+<div id="better"></div>
+<div class="row"><button type="button" id="copy">Zusammenfassung kopieren</button><span class="small" id="copied"></span></div>
+</section>
+
+<section id="punkte">
+<h2>Wachsvorschläge je Messpunkt</h2>
+<p class="lead">Je Schicht die besten zwei Optionen für Start, Primary Effect Zone und Ziel, alle weiteren zum Ausklappen. „passt für alle“ heißt: Temperatur und Feuchte liegen an allen drei Messpunkten im Bereich des Wachses.</p>
+<label class="chk"><input type="checkbox" id="ost"> nur Wachse aus dem Lager zeigen</label>
+<div id="kb"></div>
+</section>
+
+<section id="praep">
+<h2>Präparation – Arbeitsschritte</h2>
+<p class="lead">Für den empfohlenen Aufbau aus dem Lager, in der Reihenfolge der Arbeit. Bürsten immer Schaufel → Ende. Nur fluorfreie Bürsten, Fleeces und Eisen.</p>
+<div class="plan" id="plan"></div>
+</section>
+
+<section id="lager">
+<h2>Lager mit Preisen</h2>
+<p class="lead">Lagerstand 23.12.2026. EVP inkl. MwSt., Händler-EK netto ohne MwSt. „ca.“ = geschätzt. Trägst du einen echten Preis ein, gilt er überall in der App; Feld leeren stellt den Vorschlag wieder her.</p>
+<div class="row" style="margin:0 0 10px"><label for="rab" style="margin:0">Händlerrabatt für den geschätzten EK (%)</label><input type="number" id="rab" min="0" max="90" step="1" inputmode="numeric" style="width:6em;margin:0"><span class="small">EK ca. = EVP ohne 20 % MwSt., minus Rabatt</span></div>
+<div class="scroll"><table class="inv" id="inv"></table></div>
+<p class="small">Preisquellen (24.12.2026): Swix und Vola laut Hersteller-Shop. Toko und Holmenkol: UVP laut Händler, sonst geschätzt. Maplus: geschätzt nach einem Händlerpreis ohne MwSt. Preise gelten für die angegebene Packung.</p>
+</section>
+</main>
+
+<footer class="wrap">
+Wachsdaten: Skiwachs-Referenz Alpin (FIS) v4.2 von C. Bernhard – nur Hersteller-/Importeursangaben, sonst „siehe Verpackung“. Lagerstand: 23.12.2026. Wetter: Open-Meteo – global DWD ICON, ECMWF IFS, NOAA GFS, Météo-France, UK Met Office; Alpen GeoSphere AROME Austria, DWD ICON-D2, MeteoSwiss ICON-CH1/CH2 (ab 48 h vor dem Start doppelt gewichtet) – auf die Pistenhöhe umgerechnet. Schneetemperatur ohne Messung = Schätzung über den Taupunkt. Härtere Basis für technische Disziplinen und die Bewertung der Produkte sind Praxisempfehlungen, keine Herstellervorgaben. Gleittest im Training hat Vorrang.
+</footer>
+
+<dialog id="dlg">
+ <h3>Piste anlegen</h3>
+ <form id="pf">
+  <label for="pq">Ort suchen</label>
+  <div class="row" style="margin-top:4px"><input id="pq" style="flex:1" placeholder="z. B. Hinterstoder"><button type="button" id="pqs">Suchen</button></div>
+  <ul class="res" id="pres"></ul>
+  <div class="grid">
+   <div><label for="pn">Pistenname</label><input id="pn" required></div>
+   <div><label for="plat">Breite</label><input id="plat" type="number" step="0.0001" required></div>
+   <div><label for="plon">Länge</label><input id="plon" type="number" step="0.0001" required></div>
+   <div><label for="phs">Starthöhe (m)</label><input id="phs" type="number" required></div>
+   <div><label for="phz">Zielhöhe (m)</label><input id="phz" type="number" required></div>
+  </div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="pinj" checked> technisch beschneit / injiziert</label>
+  <div class="row"><button type="submit" class="pri">Speichern</button><button type="button" id="pcancel">Abbrechen</button></div>
+ </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toLocaleString('de-AT',{minimumFractionDigits:1,maximumFractionDigits:1});
+const sgn=v=>v==null?'–':(v>0?'+':'')+f1(v);
+const rng=t=>t?`${t[0]>0?'+':''}${t[0]}/${t[1]>0?'+':''}${t[1]} °C`:'';
+const MK={Swix:'#C8102E',Toko:'#F5C400',Vola:'#F07C86',Maplus:'#EE7A10',Holmenkol:'#1F5AA6'};
+const DN={SL:'Slalom',RS:'Riesenslalom',SG:'Super-G',AF:'Abfahrt'};
+const SN={neu:'Neuschnee',alt:'alt / umgewandelt',kunst:'Kunstschnee / injiziert'};
+
+/* ---------- Pisten (Richtwerte) ---------- */
+const PRESET=[
+ {id:'p1',n:'Kitzbühel – Streif',lat:47.43,lon:12.375,hs:1665,hz:805,inj:true},
+ {id:'p2',n:'Sölden – Rettenbachferner',lat:46.94,lon:10.92,hs:3040,hz:2670,inj:false},
+ {id:'p3',n:'Wengen – Lauberhorn',lat:46.58,lon:7.95,hs:2315,hz:1287,inj:true},
+ // Höhen aus OpenSkiMap (Pistenlinie), Stand 20.12.2026 – mit der Ausschreibung prüfen
+ {id:'p4',n:'Gaal (Gaaler Lifte) – Rennpiste',lat:47.2635,lon:14.685,hs:1045,hz:878,inj:false},
+ {id:'p5',n:'Hinterstoder – Weltcupabfahrt Hannes Trinkl',lat:47.686,lon:14.166,hs:1386,hz:611,inj:true},
+ {id:'p6',n:'Stuhleck (Semmering) – Schieferwiese',lat:47.603,lon:15.7585,hs:1061,hz:899,inj:false},
+ {id:'p7',n:'Cortina d’Ampezzo (5 Torri) – Cinque Torri (Piste 11)',lat:46.5133,lon:12.0423,hs:2256,hz:1877,inj:false},
+ {id:'p8',n:'Lienz Zettersfeld – Thurner Rennstrecke (4c)',lat:46.8675,lon:12.7878,hs:2020,hz:1823,inj:false},
+ {id:'p9',n:'Sestriere – Kandahar Giovanni Agnelli',lat:44.9527,lon:6.8851,hs:2293,hz:2024,inj:true},
+ {id:'p10',n:'Veysonnaz – Piste de l’Ours',lat:46.1888,lon:7.3646,hs:2110,hz:1474,inj:true},
+ // Rennorte aus den Ausschreibungen (Ordner „Ausschreibungen“, Stand 20.12.2026). Höhen: Ausschreibung, sonst OpenSkiMap (src)
+ {id:'r-wit',n:'Wittenburg – Alpincenter (Skihalle)',lat:53.5085,lon:11.093,hs:95,hz:60,src:'Höhen laut Ausschreibung (Start 95 m, Ziel 60 m)',inj:true,indoor:true,hall:{url:'https://www.alpincenter.com/wittenburg/skihalle',air:-1,note:'Website nennt fest „Lufttemperatur von milden −1 °C“ (kein Live-Wert)'}},
+ {id:'r-amn',n:'Amnéville – SnowWorld (Skihalle)',lat:49.2468,lon:6.1266,hs:258,hz:177,inj:true,indoor:true,hall:{url:'https://www.snowworld.com/fr/amneville',note:'Website nennt keine Hallentemperatur'}},
+ {id:'r-osl',n:'Oslo – SNØ, SNØ Løypa (Skihalle)',lat:59.949,lon:10.955,hs:241,hz:165,inj:true,indoor:true,hall:{url:'https://snooslo.no/en',live:/temperatureInside\\?"?\s*:\s*(-?\d+(?:\.\d+)?)/,hum:/(?:humidity|fuktighet)\\?"?\s*:\s*(\d+(?:\.\d+)?)/i,air:-4,note:'Website: „Temperatur i snøsonen mellom −2 og −6 grader“'}},
+ {id:'r-vcg',n:'Val Cenis – RS Solert → Vieux Moulin',lat:45.2745,lon:6.925,hs:2345,hz:2090,inj:true,src:'Höhendifferenz 255 m laut Ausschreibung, Ziel bei der Bergstation Vieux Moulin (OpenSkiMap)'},
+ {id:'r-vcs',n:'Val Cenis – Slalom (Ziel Vieux Moulin)',lat:45.2745,lon:6.925,hs:2240,hz:2090,inj:true,src:'Höhendifferenz 150 m laut Ausschreibung, Ziel bei der Bergstation Vieux Moulin (OpenSkiMap)'},
+ {id:'r-levi',n:'Levi – Wolverine (Levi West)',lat:67.7807,lon:24.847,hs:530,hz:260,inj:false,src:'Näherung: Berg-/Talstation Lift Levi West (OpenSkiMap); Wolverine dort nicht eingetragen'},
+ {id:'r-tl',n:'Tatranská Lomnica – Riesenslalom',lat:49.18,lon:20.25,hs:1540,hz:1230,inj:false,src:'Höhen laut Ausschreibung; Koordinaten: Skigebiet (Näherung)'},
+ {id:'r-bach',n:'Bachledova Dolina – Slalom (Bachledka)',lat:49.279,lon:20.312,hs:1137,hz:950,inj:false,src:'Höhen laut Ausschreibung'},
+ {id:'r-suga',n:'Sugadaira Kogen – Pine Beak',lat:36.514,lon:138.316,hs:1495,hz:1335,inj:false,src:'Strecke nicht in der Ausschreibung – Näherung: „Grand Prix course“ (OpenSkiMap), bitte prüfen'},
+ {id:'r-owa',n:'Owani Onsen – Kokusai Champion Course (RS)',lat:40.503,lon:140.572,hs:530,hz:150,inj:false,src:'Höhen laut Ausschreibung'},
+ {id:'r-pila-lb',n:'Pila – Leissé-Bellevue (SG / FMC-RS)',lat:45.6658,lon:7.305,hs:2605,hz:2004,inj:true,src:'OpenSkiMap: Bellevue 2605 m bis Ende Leissé 2004 m – Start/Ziel je nach Kurs, mit der Ausschreibung prüfen'},
+ {id:'r-pila-bo',n:'Pila – Bosco / Renato Rosa (RS)',lat:45.6827,lon:7.3187,hs:2310,hz:1765,inj:true,src:'OpenSkiMap: „Du Bois (Renato Rosa)“, ganze Piste'},
+ {id:'r-pila-nv',n:'Pila – La Nouva (SL)',lat:45.671,lon:7.3142,hs:2209,hz:1998,inj:true,src:'OpenSkiMap: „La Nouva“ (Piste 6), ganze Piste'},
+ {id:'r-reit-sg',n:'Reiteralm – Muldenlift (Super-G)',lat:47.3631,lon:13.5895,hs:1706,hz:1404,inj:false,src:'Ausschreibung Reiteralm 2027: SG Start 1706 m, Ziel 1404 m (Homologation 16166/01/26)'},
+ {id:'r-reit-gs',n:'Reiteralm – Muldenlift (Riesenslalom)',lat:47.3631,lon:13.5895,hs:1660,hz:1390,inj:false,src:'Ausschreibung Reiteralm 2027: RS Start 1660 m, Ziel 1390 m (Homologation 12706/01/18)'},
+ {id:'r-lienz-fa',n:'Lienz Zettersfeld – Faschingalm',lat:46.8703,lon:12.8031,hs:2061,hz:1830,inj:false,src:'Ausschreibung Lienz 2027: Faschingalm (Homologation RS 15467/10/24, SL 15468/10/24). Höhen Näherung aus OpenSkiMap (Abschnitt 2061–1830 m) – Start/Ziel nicht in der Ausschreibung. Ausweichstrecke 3 neben dem Steinermandl-Sessellift möglich.'},
+ {id:'r-vt',n:'Val Thorens – Stade Yannick Richard',lat:45.2949,lon:6.5867,hs:2675,hz:2375,inj:false,src:'Ausschreibung Val Thorens 2027: Yannick-Richard-Stadion. Höhen aus OpenSkiMap (ganze Stadionpiste 2675–2375 m).'},
+ {id:'r-form',n:'Formigal – Stadium',lat:42.7542,lon:-0.3856,hs:2100,hz:1918,inj:false,src:'Näherung: Strecke steht in der Ausschreibung nur als Bild. OpenSkiMap „Stadium“ Formigal 2100–1918 m (alternativ „Stadium Huegas“ 2120–1903 m). Für Super-G vermutlich länger – bitte prüfen.'},
+ {id:'r-lack',n:'Lackenhof am Ötscher – Distelpiste',lat:47.859,lon:15.158,hs:1409,hz:842,inj:false,src:'OpenSkiMap (ganze Distelpiste); SG/RS/SL starten je nach Kurs tiefer'}
+];
+// Renntage aus den Ausschreibungen: t1/t2 = Startzeiten laut Ausschreibung (null = dort nicht angegeben)
+const RACES=[
+ {ev:'FMC Indoor Wittenburg (GER)',d:'2026-11-07',disc:'SL',t1:'10:00',t2:null,v:'r-wit',lab:'SL (3 Läufe, Lauf 2+3 im Anschluss)',f:'Ausschreibung Wittenburg 2026.pdf'},
+ {ev:'FMC Indoor Wittenburg (GER)',d:'2026-11-08',disc:'SL',t1:'10:00',t2:null,v:'r-wit',lab:'SL (3 Läufe, Lauf 2+3 im Anschluss)',f:'Ausschreibung Wittenburg 2026.pdf'},
+ {ev:'FMC Indoor Amnéville (FRA)',d:'2026-11-14',disc:'SL',t1:'08:30',t2:null,v:'r-amn',lab:'SL (Lauf 2 eine Stunde nach Ende Lauf 1)',f:'Invitation FMC Amneville 2026.pdf'},
+ {ev:'FMC Indoor Amnéville (FRA)',d:'2026-11-15',disc:'SL',t1:'08:30',t2:null,v:'r-amn',lab:'SL (Lauf 2 eine Stunde nach Ende Lauf 1)',f:'Invitation FMC Amneville 2026.pdf'},
+ {ev:'FMC/FMGP Finale SNØ Oslo (NOR)',d:'2026-11-28',disc:'SL',t1:'10:00',t2:'11:30',v:'r-osl',lab:'SL Rennen 1',f:'FIS Masters Oslo SNX Nov 2026.pdf'},
+ {ev:'FMC/FMGP Finale SNØ Oslo (NOR)',d:'2026-11-29',disc:'SL',t1:'09:00',t2:'10:30',v:'r-osl',lab:'SL Rennen 2',f:'FIS Masters Oslo SNX Nov 2026.pdf'},
+ {ev:'FMC Veysonnaz (SUI)',d:'2026-12-11',disc:'RS',t1:'09:45',t2:'13:00',v:'p10',lab:'RS Rennen 1 + 2',f:'Invitation FMC Veysonnaz 2026.pdf'},
+ {ev:'FMC Veysonnaz (SUI)',d:'2026-12-12',disc:'SL',t1:'09:45',t2:'13:00',v:'p10',lab:'SL',f:'Invitation FMC Veysonnaz 2026.pdf'},
+ {ev:'FMC Veysonnaz (SUI)',d:'2026-12-13',disc:'SL',t1:'09:45',t2:'12:30',v:'p10',lab:'SL',f:'Invitation FMC Veysonnaz 2026.pdf'},
+ {ev:'FIS Masters Val Cenis (FRA)',d:'2026-12-18',disc:'RS',t1:'10:00',t2:'12:45',v:'r-vcg',lab:'RS Rennen 1 + 2',f:'FIS masters VAL CENIS 2026 (V2)_compressed.pdf'},
+ {ev:'FIS Masters Val Cenis (FRA)',d:'2026-12-19',disc:'SL',t1:'09:45',t2:'12:15',v:'r-vcs',lab:'SL',f:'FIS masters VAL CENIS 2026 (V2)_compressed.pdf',note:'Zeitplan-Tabelle im PDF schwer lesbar – Startzeiten prüfen.'},
+ {ev:'Masters Worldcup Preparation Camp Levi (FIN)',d:'2027-02-01',disc:'RS',t1:'09:30',t2:'13:30',v:'r-levi',lab:'Training RS 9:30, SL 13:30',f:'levi training (Bild)'},
+ {ev:'Masters Worldcup Preparation Camp Levi (FIN)',d:'2027-02-02',disc:'RS',t1:'09:30',t2:'13:30',v:'r-levi',lab:'Training RS 9:30, SL 13:30',f:'levi training (Bild)'},
+ {ev:'Masters Worldcup Preparation Camp Levi (FIN)',d:'2027-02-03',disc:'RS',t1:'09:30',t2:'13:30',v:'r-levi',lab:'Training RS 9:30, SL 13:30',f:'levi training (Bild)'},
+ {ev:'FMC Levi (FIN)',d:'2027-02-04',disc:'RS',t1:'09:30',t2:'13:30',v:'r-levi',lab:'Training RS 9:30, SL 13:30',f:'Invittaion FMC Levi 2027.pdf',note:'Training: Anmeldung an training@levi.fi.'},
+ {ev:'FMC Levi (FIN)',d:'2027-02-05',disc:'RS',t1:null,t2:null,v:'r-levi',lab:'RS × 2',f:'Invittaion FMC Levi 2027.pdf'},
+ {ev:'FMC Levi (FIN)',d:'2027-02-06',disc:'RS',t1:null,t2:null,v:'r-levi',lab:'RS × 2',f:'Invittaion FMC Levi 2027.pdf'},
+ {ev:'FMC Levi (FIN)',d:'2027-02-07',disc:'SL',t1:null,t2:null,v:'r-levi',lab:'SL',f:'Invittaion FMC Levi 2027.pdf'},
+ {ev:'FIS Masters Sugadaira Kogen (JPN)',d:'2027-02-06',disc:'SL',t1:'09:00',t2:null,v:'r-suga',lab:'SL (2 Läufe)',f:'sugadaira kogen nagano 2027MA0376PROG.pdf'},
+ {ev:'FIS Masters Sugadaira Kogen (JPN)',d:'2027-02-07',disc:'RS',t1:'09:00',t2:null,v:'r-suga',lab:'RS (1 Lauf)',f:'sugadaira kogen nagano 2027MA0376PROG.pdf'},
+ {ev:'FMC Slowakei (SVK)',d:'2027-02-18',disc:'RS',t1:null,t2:'12:00',v:'r-tl',lab:'RS Rennen 1 + 2, Tatranská Lomnica',f:'Invitation FMC SVK 2027.pdf',note:'Startzeit Rennen 1 im PDF nicht lesbar; Rennen 2 um 12:00.'},
+ {ev:'FMC Slowakei (SVK)',d:'2027-02-19',disc:'SL',t1:'09:00',t2:null,v:'r-bach',lab:'SL, Bachledova Dolina',f:'Invitation FMC SVK 2027.pdf'},
+ {ev:'FMC Slowakei (SVK)',d:'2027-02-20',disc:'SL',t1:'09:00',t2:null,v:'r-bach',lab:'SL, Bachledova Dolina',f:'Invitation FMC SVK 2027.pdf'},
+ {ev:'FIS Masters Ski Owani (JPN)',d:'2027-02-22',disc:'RS',t1:'09:00',t2:'12:00',v:'r-owa',lab:'RS Rennen 1 + 2',f:'FIS_Masters_Ski_Owani_2027_English_Race_Notice.docx.pdf'},
+ {ev:'FIS Masters Ski Owani (JPN)',d:'2027-02-23',disc:'RS',t1:'09:00',t2:null,v:'r-owa',lab:'RS Rennen 3',f:'FIS_Masters_Ski_Owani_2027_English_Race_Notice.docx.pdf'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-08',disc:'SG',t1:'10:00',t2:null,v:'r-pila-lb',lab:'Super-G A',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-09',disc:'SL',t1:'10:00',t2:null,v:'r-pila-nv',lab:'Slalom C/D',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-09',disc:'SG',t1:'10:00',t2:null,v:'r-pila-lb',lab:'Super-G B',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-10',disc:'SG',t1:'10:00',t2:null,v:'r-pila-lb',lab:'Super-G C/D',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-10',disc:'RS',t1:'10:00',t2:null,v:'r-pila-bo',lab:'Riesenslalom A',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-11',disc:'RS',t1:'10:00',t2:null,v:'r-pila-bo',lab:'Riesenslalom B',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-11',disc:'SL',t1:'10:00',t2:null,v:'r-pila-nv',lab:'Slalom A',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-12',disc:'SL',t1:'10:00',t2:null,v:'r-pila-nv',lab:'Slalom B',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-12',disc:'RS',t1:'10:00',t2:null,v:'r-pila-bo',lab:'Riesenslalom C/D',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-13',disc:'RS',t1:'10:00',t2:null,v:'r-pila-lb',lab:'FMC Riesenslalom D/B',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'Masters-WM Pila (ITA)',d:'2027-03-13',disc:'RS',t1:'10:00',t2:null,v:'r-pila-lb',lab:'FMC Riesenslalom C/A',f:'pila2027.it/program (Programm, Stand 20.12.2026)',note:'Zeitplan wird laut Veranstalter erst wenige Tage vorher endgültig bestätigt.'},
+ {ev:'FIS Masters Val Thorens (FRA)',d:'2027-01-08',disc:'RS',t1:'10:00',t2:null,v:'r-vt',lab:'RS Rennen 1 + 2',f:'Val Thorens.pdf',note:'Rennen 2 „im Anschluss“ (nur bei max. 180 Startern) – Startzeit eintragen, sobald bekannt.'},
+ {ev:'FIS Masters Val Thorens (FRA)',d:'2027-01-09',disc:'SL',t1:'10:00',t2:null,v:'r-vt',lab:'SL',f:'Val Thorens.pdf',note:'Lauf 2 „im Anschluss“ – Startzeit eintragen, sobald bekannt.'},
+ {ev:'FIS Masters Val Thorens (FRA)',d:'2027-01-10',disc:'RS',t1:'10:00',t2:null,v:'r-vt',lab:'RS',f:'Val Thorens.pdf'},
+ {ev:'FMC Reiteralm (AUT)',d:'2027-01-15',disc:'SG',t1:'09:15',t2:null,v:'r-reit-sg',lab:'Super-G D/B',f:'Reiteralm.pdf',note:'Besichtigung D+B 08:30–09:00.'},
+ {ev:'FMC Reiteralm (AUT)',d:'2027-01-15',disc:'SG',t1:'11:15',t2:null,v:'r-reit-sg',lab:'Super-G C/A',f:'Reiteralm.pdf',note:'Besichtigung C+A 10:30–11:00.'},
+ {ev:'FMC Reiteralm (AUT)',d:'2027-01-16',disc:'SG',t1:'09:15',t2:null,v:'r-reit-sg',lab:'Super-G D/B',f:'Reiteralm.pdf',note:'Besichtigung D+B 08:30–09:00.'},
+ {ev:'FMC Reiteralm (AUT)',d:'2027-01-16',disc:'SG',t1:'11:15',t2:null,v:'r-reit-sg',lab:'Super-G C/A',f:'Reiteralm.pdf',note:'Besichtigung C+A 10:30–11:00.'},
+ {ev:'FMC Reiteralm (AUT)',d:'2027-01-17',disc:'RS',t1:'09:15',t2:null,v:'r-reit-gs',lab:'Riesenslalom D/B',f:'Reiteralm.pdf',note:'Besichtigung D+B 08:30–09:00.'},
+ {ev:'FMC Reiteralm (AUT)',d:'2027-01-17',disc:'RS',t1:'11:15',t2:null,v:'r-reit-gs',lab:'Riesenslalom C/A',f:'Reiteralm.pdf',note:'Besichtigung C+A 10:30–11:00.'},
+ {ev:'FMC Formigal-Panticosa (ESP)',d:'2027-01-19',disc:'SL',t1:null,t2:null,v:'r-form',lab:'Training SL',f:'Formigal.pdf (identisch auf fis-ski.com)',note:'Keine Startzeiten in der Ausschreibung (auch nicht auf fis-ski.com) – 10:00 nur Platzhalter, Infos laut Veranstalter über WhatsApp.'},
+ {ev:'FMC Formigal-Panticosa (ESP)',d:'2027-01-20',disc:'RS',t1:null,t2:null,v:'r-form',lab:'Training RS',f:'Formigal.pdf (identisch auf fis-ski.com)',note:'Keine Startzeiten in der Ausschreibung (auch nicht auf fis-ski.com) – 10:00 nur Platzhalter, Infos laut Veranstalter über WhatsApp.'},
+ {ev:'FMC Formigal-Panticosa (ESP)',d:'2027-01-21',disc:'SG',t1:null,t2:null,v:'r-form',lab:'Training SG',f:'Formigal.pdf (identisch auf fis-ski.com)',note:'Keine Startzeiten in der Ausschreibung (auch nicht auf fis-ski.com) – 10:00 nur Platzhalter, Infos laut Veranstalter über WhatsApp.'},
+ {ev:'FMC Formigal-Panticosa (ESP)',d:'2027-01-22',disc:'SG',t1:null,t2:null,v:'r-form',lab:'SG Rennen 1 + 2',f:'Formigal.pdf (identisch auf fis-ski.com)',note:'Keine Startzeiten in der Ausschreibung (auch nicht auf fis-ski.com) – 10:00 nur Platzhalter, Infos laut Veranstalter über WhatsApp. Rennen 2 nur bei max. 180 Startern.'},
+ {ev:'FMC Formigal-Panticosa (ESP)',d:'2027-01-23',disc:'SL',t1:null,t2:null,v:'r-form',lab:'SL',f:'Formigal.pdf (identisch auf fis-ski.com)',note:'Keine Startzeiten in der Ausschreibung (auch nicht auf fis-ski.com) – 10:00 nur Platzhalter, Infos laut Veranstalter über WhatsApp.'},
+ {ev:'FMC Formigal-Panticosa (ESP)',d:'2027-01-24',disc:'RS',t1:null,t2:null,v:'r-form',lab:'RS Rennen 1 + 2 (je 1 Lauf)',f:'Formigal.pdf (identisch auf fis-ski.com)',note:'Keine Startzeiten in der Ausschreibung (auch nicht auf fis-ski.com) – 10:00 nur Platzhalter, Infos laut Veranstalter über WhatsApp. Rennen 2 nur bei max. 180 Startern.'},
+ {ev:'CRO FMC Lienz (AUT)',d:'2027-01-28',disc:'RS',t1:'10:00',t2:'13:00',v:'r-lienz-fa',lab:'Training RS 10–12, SL 13–15',f:'Lienz.pdf',note:'Training: Anmeldung bis 20.01. an den Schiclub Lienz.'},
+ {ev:'CRO FMC Lienz (AUT)',d:'2027-01-29',disc:'RS',t1:'10:00',t2:null,v:'r-lienz-fa',lab:'RS (1 Lauf)',f:'Lienz.pdf',note:'Start 10:00 mit Kategorie D, dann B, C, A – Kategorie A startet zuletzt: Startnummer/Intervall eintragen.'},
+ {ev:'CRO FMC Lienz (AUT)',d:'2027-01-30',disc:'SL',t1:'10:00',t2:'13:00',v:'r-lienz-fa',lab:'SL (2 Läufe)',f:'Lienz.pdf',note:'Start 10:00 mit Kategorie D, dann B, C, A – Kategorie A startet zuletzt: Startnummer/Intervall eintragen. Besichtigung Lauf 2 12:15–12:45.'},
+ {ev:'CRO FMC Lienz (AUT)',d:'2027-01-31',disc:'RS',t1:'10:00',t2:null,v:'r-lienz-fa',lab:'RS (1 Lauf)',f:'Lienz.pdf',note:'Start 10:00 mit Kategorie D, dann B, C, A – Kategorie A startet zuletzt: Startnummer/Intervall eintragen.'},
+ {ev:'ÖM Masters Lackenhof (AUT)',d:'2027-02-27',disc:'SG',t1:'10:15',t2:null,v:'r-lack',lab:'Super-G',f:'2027-02-27+28_ÖM_Lackenhof.pdf',note:'Im Zeitplan steht „27.02.2026“ – gemeint ist laut Titel 2027.'},
+ {ev:'ÖM Masters Lackenhof (AUT)',d:'2027-02-27',disc:'RS',t1:'13:00',t2:null,v:'r-lack',lab:'Riesenslalom',f:'2027-02-27+28_ÖM_Lackenhof.pdf'},
+ {ev:'ÖM Masters Lackenhof (AUT)',d:'2027-02-28',disc:'SL',t1:'11:30',t2:null,v:'r-lack',lab:'SL (Lauf 2 nach Besichtigung ca. 30 min nach Rennende)',f:'2027-02-27+28_ÖM_Lackenhof.pdf'}
+];
+let own=[];try{own=JSON.parse(localStorage.getItem('rw-pisten')||'[]')}catch(e){}
+const allV=()=>[...own,...PRESET];
+
+/* ---------- Arbeitsschritte (aus der Referenz) ---------- */
+const S={
+ swixHot:['Bronze oder Stahl 5–10 Züge','Wachs aufträufeln und einbügeln, Eisen ständig bewegen (Schaufel → Ende)','Mind. 10 min auf Raumtemperatur abkühlen','Bei Kälte vor dem Abziehen einmal nachwärmen','Mit scharfer Plexiklinge abziehen','Bronze oder Stahl 5–10 Züge, dann blaue Nylon-Polierbürste 10–15 Züge'],
+ volaHot:['Belag reinigen','Einbügeln (Bügeltemperatur siehe Verpackung)','Mind. 2 h auskühlen','Mit Plexi komplett abziehen','Bronze','Nylon','Rosshaar (bei Moly zusätzlich Fine Steel)'],
+ volaLiq:['Bronzebürste','Auftragen','Mind. 15 min trocknen, optimal 2 h','Abziehen','Nylon, dann Rosshaar'],
+ volaBase:['Auf den gereinigten Belag auftragen – kein Bügeleisen','Einwirken lassen','1–2× mit Plexi abziehen','1–2× Kombibürste Nylon/Rosshaar','Darauf Race- oder MX-Liquid (Base Liquid ist keine Grundierung vor dem Einbügeln)'],
+ jetLiq:['Ca. 2 h vor dem Start auftragen','Sehr wenig Produkt','Immer von hinten nach vorne sprühen (Skiende → Schaufel)','Mind. 1 min waagrecht trocknen lassen, nach 15 min fertig','Nicht bürsten oder polieren – Ski im Schnee reiben'],
+ jetBloc:['Am Vorabend auf gute Basis aus Heißwachs und/oder Liquid','Kalt mit Druck aufreiben','Fleece-Rundbürste, niedrige Drehzahl','Rosshaar, dann Wolle bei höherer Drehzahl (alternativ Thermocork + blaue Nylonbürste)','Vor Lauf 2 nicht erneut auftragen (überlädt den Ski)'],
+ jetPow:['Nach der Belagvorbereitung gleichmäßig aufstreuen','Bei 160 °C einbügeln oder von Hand einarbeiten','20–30 min auskühlen lassen','Mit Plexiklinge abziehen','Kupfer, Rosshaar, Nylon'],
+ swixPow:['Auf ausgekühlte, abgezogene und gebürstete Basis aufstreuen','Einbügeln – Bügeleisen mind. 160 °C (Swix World Cup Guide)','Ganz auskühlen lassen','Rillenzieher, dann mit Plexi abziehen','Nur schwarze Pulver PF100 und PM: Roto-Fleece (bei PC35 und PC100 nicht eindeutig)','Stahl, Naturfaser, Nylon'],
+ tsp:['Aufstreuen und einbügeln – Bügeltemperatur siehe Verpackung','Weitere Schritte: keine Herstellerangabe'],
+ lf35:['Auf Filzpad sprühen','Mit langen Zügen einreiben','Vollständig trocknen','Roto-Fleece mit leichtem Druck','Nylon-Roto in Gleitrichtung'],
+ lfc100:['Auf Filzpad sprühen','Einreiben','Vollständig trocknen','Kein Fleece – direkt Nylon-Roto'],
+ tsLiq:['Aus 10–15 cm dünn aufsprühen','Sofort mit Filzkork verteilen','Trocknen lassen (mind. 15 min)','Für Haltbarkeit mit Roto-Fleece einarbeiten','Mit Nylon polieren'],
+ turbo:['Block auf die ganze Breite der Roto-Wolle auftragen (kein Bügeleisen)','Alpin: 6× vor und zurück einarbeiten (ca. 1500 U/min)','Mit sauberer Wolle bzw. Nylon polieren'],
+ m23:['Belag trocken, Bronzebürste Schaufel → Ende','Aus ca. 20 cm dünn sprühen','Mit Filz gleichmäßig verteilen','Komplett trocknen (15 min bis 2 h, länger = besser)','Nylon 5 Züge','Rosshaar 5 Züge'],
+ prop:['Leicht aufstreichen','Mit Kork oder Filz einpolieren','Rosshaarbürste'],
+ hkLiq:['Vor Gebrauch gut schütteln','Care Fleece tränken, dünn und gleichmäßig auftragen','Kurz einwirken lassen, mit Finish Kork einarbeiten','Mit Oval Brush Bronze ausbürsten, Reste mit Care Fleece abwischen','Mit Oval Brush Nylon finishen','Letzte Reste mit Care Fleece aufnehmen'],
+ gm:['Nur über GM Solid (Heißwachs) oder GM Base Gel','Produkt auf den Belag gießen','Mit Stenditore MTO118 (Filz) verteilen','Mit Nylon bürsten'],
+ tokoHot:['Wachs mit dem Bügeleisen auftragen','Gleichmäßig einbügeln (Temperatur siehe unten)','Mind. 1 h bei Raumtemperatur auskühlen, dann abziehen','Mit Kupfer- und Polierbürste ausbürsten'],
+ gen:['Wachs auftragen und einbügeln; härteren Wachsen längere Verarbeitungszeit geben','Seitenwange und Kante mit Plexi säubern','Mind. 1–2 h abkühlen lassen','Mit scharfer Plexi und leichtem Druck Spitze → Ende abziehen','Oval Brush Steel, Reste mit Care Fleece; Abziehen und Bürsten 1–2× wiederholen']
+};
+
+/* ---------- Produkte ---------- */
+const all4=(a,b,c,d)=>({SL:a,RS:b,SG:c,AF:d});
+const P=[];
+const add=o=>P.push(Object.assign({b:'both',t:null,h:null,sn:null,d:all4(.8,.8,.8,.8),st:false,iron:'siehe Verpackung'},o));
+// Basis / Heißwachs
+[['HS5 Türkis',[-18,-10],'160 °C'],['HS6 Blau',[-12,-6],'155 °C'],['HS7 Violett',[-8,-2],'150 °C'],['HS8 Rot',[-4,4],'150 °C'],['HS10 Gelb',[0,10],'150 °C']].forEach(([n,t,i])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' High Speed',L:'base',art:'Heißwachs',t,iron:i+' (Verpackung)',st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.85,.85,.85,.85)}));
+[['PS6 Blau',[-12,-6]],['PS7 Violett',[-8,-2]],['PS8 Rot',[-4,4]],['PS10 Gelb',[0,10]]].forEach(([n,t])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' Performance Speed',L:'base',art:'Heißwachs',t,st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.75,.75,.75,.75),note:'Basiswachs (laut Swix auf Weltcup-Niveau), eher Training'}));
+add({id:'swpolar',mk:'Swix',n:'Swix Pro Polar PSP-18',L:'base',art:'Heißwachs',t:[-32,-14],iron:'155 °C (Verpackung)',st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, Nylon',steps:S.swixHot});
+add({id:'vbhl',mk:'Vola',n:'Vola Base Hard Liquid 250 ml',L:'base',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(1,.9,.35,.25),steps:S.volaBase,brush:'Plexi, Kombibürste Nylon/Rosshaar',cool:'einwirken lassen',note:'laut Vola SL/RS'});
+add({id:'vbml',mk:'Vola',n:'Vola Base Medium Liquid 250 ml',L:'base',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(.5,.9,.9,.6),steps:S.volaBase,brush:'Plexi, Kombibürste Nylon/Rosshaar',cool:'einwirken lassen',note:'laut Vola RS/SG'});
+add({id:'vbh',mk:'Vola',n:'Vola Base Hard (Block)',L:'base',art:'Heißwachs',b:null,d:all4(1,.95,.4,.3),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar',note:'sehr harte Base für technische Disziplinen'});
+add({id:'vbm',mk:'Vola',n:'Vola Base Medium (Block)',L:'base',art:'Heißwachs',b:null,d:all4(.55,.9,.95,.65),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar'});
+add({id:'vbmr',mk:'Vola',n:'Vola Base Medium Race (Block)',L:'base',art:'Heißwachs',b:null,sn:{neu:.5,alt:.8,kunst:1},d:all4(.3,.4,.7,1),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar',note:'Abfahrt bei sehr eisigem Schnee'});
+add({id:'vbsr',mk:'Vola',n:'Vola Base Soft Race (Block)',L:'base',art:'Heißwachs',b:null,sn:{neu:.5,alt:.8,kunst:1},d:all4(.2,.35,.95,.9),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar',note:'SG bei sehr eisigem, abrasivem Schnee'});
+add({id:'vbs',mk:'Vola',n:'Vola Base Soft (Block)',L:'base',art:'Heißwachs',b:null,d:all4(.2,.3,.8,.95),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar',note:'weiche Base für sehr hohe Geschwindigkeit'});
+add({id:'tnfblau',mk:'Toko',n:'Toko NF Hot Wax Blau 120 g',L:'base',art:'Heißwachs',b:'snow',t:[-30,-10],st:true,iron:'150 °C (Verpackung)',d:all4(.6,.6,.6,.6),steps:S.tokoHot,cool:'mind. 1 h auskühlen',brush:'Kupfer, Polierbürste',note:'Training · laut Verpackung Luft −9/−30 °C'});
+[['yellow',[-6,0]],['red',[-12,-4]],['blue',[-30,-10]]].forEach(([n,t])=>add({id:'tbp'+n,mk:'Toko',n:'Toko Base Performance Hot Wax '+n,L:'base',art:'Heißwachs',b:'snow',t,iron:{yellow:'130 °C',red:'140 °C',blue:'150 °C'}[n],d:all4(.6,.6,.6,.6),steps:S.tokoHot,cool:'mind. 1 h auskühlen',brush:'Kupfer, Polierbürste',note:'Training'}));
+add({id:'hff21',mk:'Holmenkol',n:'Holmenkol Performance Bar 21 (früher Syntec FF 21)',L:'base',art:'Heißwachs',b:'snow',t:[-20,0],iron:'140–150 °C',steps:S.gen,cool:'mind. 1–2 h abkühlen',brush:'Plexi, Oval Brush Steel, Care Fleece',d:all4(.75,.75,.75,.75)});
+
+// Rennwachs – Vola LM/HM nach Wachswahltabelle
+const VC={Blau:[-25,-10],Violett:[-12,-4],Rot:[-5,0],Gelb:[-2,10]};
+const VM={ // Feuchtestufen [von,bis] laut Vola-Tabelle, null = kein Produkt
+ LM:{neu:{Blau:[2,5],Violett:[3,6],Rot:[5,6],Gelb:[5,7]},alt:{Blau:null,Violett:[3,6],Rot:[5,6],Gelb:[5,7]}},
+ HM:{neu:{Blau:[1,3],Violett:[3,4],Rot:null,Gelb:null},alt:{Blau:[1,3],Violett:[3,4],Rot:[3,7],Gelb:[5,6]}},
+ LMM:{kunst:{Blau:[3,4],Violett:[3,5],Rot:[5,6],Gelb:[5,6]}},
+ HMM:{kunst:{Blau:[1,3],Violett:[2,4],Rot:[3,5],Gelb:[6,8]}}
+};
+const LN={LM:'LM Race',HM:'HM Race',LMM:'LM Race Moly',HMM:'HM Race Moly'};
+const stockV={'HM|Block':['Blau','Violett','Rot','Gelb'],'LM|Liquid':['Blau','Violett','Rot','Gelb'],'HM|Liquid':['Blau','Violett','Rot','Gelb'],'HMM|Liquid':['Blau','Violett','Rot']};
+for(const line of ['LM','HM','LMM','HMM'])for(const form of ['Block','Liquid'])for(const c of Object.keys(VC)){
+ const st=(stockV[line+'|'+form]||[]).includes(c);
+ add({id:`v${line}${form}${c}`,mk:'Vola',n:`Vola ${LN[line]} ${form==='Liquid'?'Liquid':'Block'} ${c}`,L:'race',art:form==='Liquid'?'Liquid':'Heißwachs',b:'air',t:VC[c],vola:{line,c},st,
+  stn:!st&&(line==='LMM'||(line==='HMM'&&form==='Block')||c==='Gelb')?'Verfügbarkeit prüfen':'',
+  d:all4(.9,.9,.9,.9),steps:form==='Liquid'?S.volaLiq:S.volaHot,cool:form==='Liquid'?'mind. 15 min, optimal 2 h, dann abziehen':'mind. 2 h auskühlen',brush:form==='Liquid'?'Bronze, Plexi, Nylon, Rosshaar':'Plexi, Bronze, Nylon, Rosshaar'});
+}
+['Blau','Violett','Rot'].forEach(c=>add({id:'vmxe'+c,mk:'Vola',n:'Vola MX-E Liquid '+c,L:'race',art:'Liquid',b:'air',t:VC[c],st:true,d:all4(.6,.6,.6,.6),steps:S.volaLiq,cool:'mind. 15 min, optimal 2 h, dann abziehen',brush:'Bronze, Plexi, Nylon, Rosshaar',note:'Hybrid-/Öko-Wettkampfwachs, eher Training'}));
+add({id:'vmxebR',mk:'Vola',n:'Vola MX-E Block Rot',L:'race',art:'Heißwachs',b:'air',t:VC.Rot,st:true,iron:'115 °C (Verpackung)',d:all4(.6,.6,.6,.6),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar',note:'Hybrid-/Öko-Wettkampfwachs, Training · laut Verpackung Luft −5/0 °C, Bügeltemperatur 115 °C'});
+[['warm',[-4,0]],['universal',[-16,0]],['cold',[-24,-12]]].forEach(([n,t])=>add({id:'thp'+n,mk:'Toko',n:'Toko High Performance Hot Wax '+n,L:'race',art:'Heißwachs',b:'snow',t,iron:{warm:'130 °C',universal:'140 °C',cold:'150 °C'}[n],steps:S.tokoHot,cool:'mind. 1 h auskühlen',brush:'Kupfer, Polierbürste',d:all4(.8,.8,.8,.8)}));
+[['Green',[-30,-15],'140–150 °C'],['Blue',[-15,-8],'120–130 °C'],['Red',[-10,-4],'115–125 °C'],['Yellow',[-4,0],'115–125 °C']].forEach(([n,t,iron])=>add({id:'hffb'+n,mk:'Holmenkol',n:'Holmenkol Racing Bar '+n+' (früher Syntec FF Bar)',L:'race',art:'Heißwachs',b:'snow',t,iron,steps:S.gen,cool:'mind. 1–2 h abkühlen',brush:'Plexi, Oval Brush Steel, Care Fleece',d:all4(.8,.8,.8,.8)}));
+
+// Rennpulver
+const powD=all4(0,.7,1,1);
+[['PF25 Fine Dry',[-20,-2],[0,25],{neu:1,alt:.5,kunst:.4}],['PF35 Fine Mid',[-8,0],[20,35],{neu:1,alt:.5,kunst:.4}],['PF100 Fine Wet',[-4,4],[25,100],{neu:1,alt:.5,kunst:.4}],
+ ['PC25 Coarse Dry',[-20,-4],[0,25],{neu:.4,alt:1,kunst:.9}],['PC35 Coarse Mid',[-10,2],[20,35],{neu:.4,alt:1,kunst:.9}],['PC100 Coarse Wet',[-2,10],[30,100],{neu:.4,alt:1,kunst:.9}],
+ ['PM Molybdän',[-30,10],null,{neu:.3,alt:.6,kunst:1}]].forEach(([n,t,h,sn])=>add({id:'swp'+n,mk:'Swix',n:'Swix World Cup '+n+' (Pulver)',L:'powder',art:'Heißwachs (Pulver)',t,h,sn,d:powD,iron:'mind. 160 °C',steps:S.swixPow,cool:'ganz auskühlen',brush:'Plexi, Stahl, Naturfaser, Nylon'}));
+[['TSP5',[-15,-8]],['TSP6',[-10,-5]],['TSP7',[-7,-2]],['TSP8',[-4,4]],['TSP10',[0,10]]].forEach(([n,t])=>add({id:'tsp'+n,mk:'Swix',n:'Swix TS Powder '+n,L:'powder',art:'Heißwachs (Pulver)',t,d:all4(0,.65,.9,.9),steps:S.tsp,cool:'siehe Verpackung',brush:'keine Herstellerangabe'}));
+[['Warm',[-4,0],{neu:.8,alt:1,kunst:.8}],['Mid',[-12,-2],null],['Cold',[-20,-10],{neu:.8,alt:.9,kunst:1}]].forEach(([n,t,sn])=>add({id:'tjp'+n,mk:'Toko',n:'Toko Jet Powder '+n,L:'powder',art:'Heißwachs (Pulver)',b:'snow',t,sn,iron:'160 °C',d:all4(0,.75,1,1),steps:S.jetPow,cool:'20–30 min auskühlen',brush:'Plexi, Kupfer, Rosshaar, Nylon'}));
+
+// Finish Liquid
+[['Warm',[-4,0]],['Mid',[-12,-2]],['Cold',[-20,-10]]].forEach(([n,t])=>add({id:'tjl'+n,mk:'Toko',n:'Toko Jet Liquid Top Finish '+n,L:'liquid',art:'Liquid (Spray)',b:'snow',t,st:true,d:all4(1,1,1,1),steps:S.jetLiq,cool:'mind. 1 min waagrecht, nach 15 min fertig',brush:'keine – Ski im Schnee reiben',when:'ca. 2 h vor dem Start'}));
+Object.entries(VC).forEach(([c,t])=>add({id:'m23'+c,mk:'Vola',n:'Vola Race Accelerator M23 '+c,L:'liquid',art:'Liquid (Spray)',b:'air',t,d:all4(.95,.95,.95,.95),steps:S.m23,cool:'15 min bis 2 h',brush:'Bronze, Nylon, Rosshaar',when:'1–2 h vor dem Start (Trocknung)'}));
+add({id:'lf35',mk:'Swix',n:'Swix World Cup LF35',L:'liquid',art:'Liquid (Spray)',t:[-4,4],h:[20,35],sn:{neu:1,alt:.6,kunst:.6},d:all4(.9,.9,.9,.9),steps:S.lf35,cool:'vollständig trocknen',brush:'Filzpad, Roto-Fleece, Nylon-Roto'});
+add({id:'lfc100',mk:'Swix',n:'Swix World Cup LFC100',L:'liquid',art:'Liquid (Spray)',t:[-5,10],h:[25,100],d:all4(.9,.9,.9,.9),steps:S.lfc100,cool:'vollständig trocknen',brush:'Filzpad, Nylon-Roto'});
+add({id:'ts8',mk:'Swix',n:'Swix TS8 Liquid',L:'liquid',art:'Liquid (Spray)',t:[-4,4],d:all4(.8,.8,.8,.8),steps:S.tsLiq,cool:'mind. 15 min',brush:'Filzkork, Roto-Fleece, Nylon'});
+add({id:'ts10',mk:'Swix',n:'Swix TS10 Liquid',L:'liquid',art:'Liquid (Spray)',t:[2,10],sn:{neu:.6,alt:1,kunst:.8},d:all4(.8,.8,.8,.8),steps:S.tsLiq,cool:'mind. 15 min',brush:'Filzkork, Roto-Fleece, Nylon'});
+[['Yellow',[-6,0]],['Red',[-12,-6]],['Blue',[-20,-12]]].forEach(([n,t])=>add({id:'hwc'+n,mk:'Holmenkol',n:'Holmenkol Worldcup Finish Liquid '+n,L:'liquid',art:'Liquid',b:'snow',t,d:all4(.85,.85,.85,.85),steps:S.hkLiq,cool:'kurz einwirken lassen',brush:'Care Fleece, Finish Kork, Oval Brush Bronze + Nylon',when:'vor dem Wettkampf (keine Zeitangabe)'}));
+[['Cold',[-22,-8],[50,80]],['Med',[-9,-2],[50,90]],['Hot',[-3,0],[60,100]]].forEach(([n,t,h])=>add({id:'gm'+n,mk:'Maplus',n:'Maplus GM Boost Liquid '+n,L:'liquid',art:'Liquid (Filz)',b:'snow',t,h,d:all4(.75,.75,.75,.75),steps:S.gm,cool:'schnell trocknend (keine Zeitangabe)',brush:'Stenditore MTO118 (Filz), Nylon',note:'nur über Maplus GM Solid / GM Base Gel'}));
+
+// Finish fest, kalt
+[['Warm',[-4,0],false],['Mid',[-12,-2],true],['Cold',[-20,-10],false]].forEach(([n,t,st])=>add({id:'tjb'+n,mk:'Toko',n:'Toko Jet Bloc Top Finish '+n,L:'bloc',art:'fest, kalt (Rub-on)',b:'snow',t,st,d:all4(.8,.95,.95,.95),steps:S.jetBloc,cool:'keine',brush:'Fleece, Rosshaar, Wolle',when:'am Vorabend'}));
+[['Blau Moly',[-12,-5],true,{neu:.3,alt:.8,kunst:1}],['Blau',[-12,-5],false,{neu:1,alt:.8,kunst:.6}],['Gelb',[-5,0],false,{neu:1,alt:.8,kunst:.6}],['Gelb Moly',[-5,0],false,{neu:.3,alt:.8,kunst:1}]].forEach(([n,t,st,sn])=>add({id:'vpr'+n,mk:'Vola',n:'Vola Race Mach Propulsor '+n,L:'bloc',art:'fest, kalt (Stift)',b:'snow',t,st,sn,d:all4(.8,.85,.85,.85),steps:S.prop,cool:'keine',brush:'Kork/Filz, Rosshaar',when:'am Vorabend'}));
+[['TS5',[-15,-8]],['TS6',[-12,-4]],['TS7',[-7,-2]],['TS8',[-4,4]],['TS10',[0,10]]].forEach(([n,t])=>add({id:'tt'+n,mk:'Swix',n:'Swix '+n+' Turbo (Block)',L:'bloc',art:'fest, kalt (Roto-Wolle)',t,sn:{neu:1,alt:.8,kunst:.8},d:all4(.8,.9,.9,.9),steps:S.turbo,cool:'keine',brush:'Merino-Roto-Wolle, Nylon',when:'am Vorabend'}));
+
+// Trainingswachse (Lagerstand 23.12.2026)
+add({id:'vmx901',mk:'Vola',n:'Vola Premium Base MX901 (Block 500 g)',L:'none',trL:'trbase',art:'Heißwachs',b:null,st:true,iron:'115 °C (Verpackung)',d:all4(.8,.8,.8,.8),steps:S.volaHot,cool:'mind. 2 h auskühlen',brush:'Plexi, Bronze, Nylon, Rosshaar',note:'Training und Imprägnieren – Allround, laut Vola kein Temperaturbereich · Bügeltemperatur 115 °C (Verpackung)'});
+add({id:'vmx901l',mk:'Vola',n:'Vola Premium Base MX901 Liquid 250 ml',L:'none',trL:'trbase',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(.8,.8,.8,.8),steps:S.volaLiq,brush:'Bronze, Plexi, Nylon, Rosshaar',cool:'mind. 15 min, optimal 2 h, dann abziehen',note:'Training – Allround, laut Vola kein Temperaturbereich; nicht unter Heißwachs'});
+add({id:'tppb',mk:'Toko',n:'Toko Performance Paste Black',L:'none',trL:'trfin',art:'Paste (fest, kalt)',b:'snow',t:[-30,0],st:true,d:all4(.8,.8,.8,.8),steps:['Mit Schwamm oder Polishing Cloth auftragen','Ca. 15 min trocknen lassen','Mit Thermo Cork einpolieren','Mit Base Brush Copper ausbürsten'],cool:'ca. 15 min',brush:'Schwamm / Polishing Cloth, Thermo Cork, Kupfer',when:'am Trainingstag',note:'Training, ideal auf Kunstschnee und verschmutztem Schnee · laut Dose: Schnee 0/−30 °C, Luft +10/−30 °C, Alpin/Nordisch/Board, fluorfrei'});
+P.forEach(p=>{if(/^swPS/.test(p.id)||/^tbp/.test(p.id)||p.id==='vmxebR')p.trL='trbase';if(/^vmxe(Blau|Violett|Rot)$/.test(p.id)){p.trL='trfin';p.when='am Trainingstag'}});
+let area='race';const TRAIN=()=>area==='training';
+/* ---------- Hersteller: beim Öffnen immer alle aktiv ---------- */
+const MKOFF=new Set();
+/* ---------- Preise: [Packung, EVP, geschätzt] ---------- */
+const PRICE=(()=>{const V=/^v(LMM|HMM|LM|HM)(Block|Liquid)/,VP={LMBlock:24.5,HMBlock:61,LMMBlock:31,HMMBlock:64,LMLiquid:55,HMLiquid:81,LMMLiquid:59,HMMLiquid:92};
+ const R=[[/^sw(HS)/,'180 g',50],[/^sw(PS|polar)/,'180 g',27],[/^swp(PF|PC|PM)/,'20 g',120],[/^tspTSP/,'40 g',90],[/^lf/,'50 ml',135],[/^ts(8|10)$/,'50 ml',40,1],[/^ttTS/,'20 g',110],
+  [/^vb[hm]l$/,'250 ml',55],[/^vbh$/,'200 g',36.5],[/^vbm$/,'200 g',42.5],[/^vb[ms]r$/,'200 g',59],[/^vbs$/,'200 g',37.5],[/^vmxebR$/,'80 g',12.5],[/^vmxe/,'250 ml',40.5],[/^vmx901$/,'500 g',55],[/^vmx901l$/,'250 ml',50],
+  [/^m23/,'75 ml',165],[/^vpr.*Moly/,'10 g',149],[/^vpr/,'10 g',136],
+  [/^tnf/,'120 g',20,1],[/^tbpblue$/,'120 g',15.95],[/^tbp/,'120 g',16,1],[/^thpuniversal$/,'120 g',79.9],[/^thp/,'120 g',80,1],[/^tjpMid$/,'30 g',140,1],[/^tjp/,'30 g',139.95],[/^tjlWarm$/,'70 ml',130,1],[/^tjl/,'70 ml',129.95],[/^tjb/,'20 g',130,1],[/^tppb$/,'75 g',29.9],
+  [/^hffbGreen$/,'150 g',139.95],[/^hffb/,'150 g',120,1],[/^hff21$/,'150 g',60,1],[/^hwc/,'50 ml',130,1],[/^gm/,'75 ml',140,1]];
+ return p=>{const m=p.id.match(V);if(m)return{pk:m[2]==='Liquid'?'100 ml':'80 g',v:VP[m[1]+m[2]]};const r=R.find(r=>r[0].test(p.id));return r?{pk:r[1],v:r[2],ca:!!r[3]}:null}})();
+// Lagerartikel, die nicht in der Wachswahl vorkommen (Reiniger, PS5 ohne Temperaturangabe)
+const EXTRA=[
+ {id:'xps5',mk:'Swix',n:'Swix PS5 Performance Speed',art:'Heißwachs',pr:{pk:'180 g',v:27}},
+ {id:'xi84',mk:'Swix',n:'Swix Glide Wax Cleaner',art:'Reiniger',pr:{pk:'500 ml',v:50}},
+ {id:'xfl',mk:'Swix',n:'Swix Cleaner für Fluorwachse (Pumpspray)',art:'Reiniger',pr:{pk:'–',v:25,ca:true}},
+ {id:'xi94',mk:'Swix',n:'Swix World Cup Pro Cleaner I94',art:'Reiniger',pr:{pk:'250 ml',v:27}},
+ {id:'xtr',mk:'Toko',n:'Toko Racing Wax Remover WorldCup',art:'Reiniger',pr:{pk:'–',v:30,ca:true}},
+ {id:'xvp',mk:'Vola',n:'Vola Ski Wax Remover Pro',art:'Reiniger',pr:{pk:'250 ml',v:17}},
+ {id:'xr21',mk:'Vola',n:'Vola Ski Wax Remover R021',art:'Heißreinigung',pr:{pk:'200 g',v:25}}];
+let PO={},RAB=40;try{const o=JSON.parse(localStorage.getItem('rw-preise')||'{}');PO=o.p||{};RAB=o.r??40}catch(e){}
+const savePO=()=>{try{localStorage.setItem('rw-preise',JSON.stringify({p:PO,r:RAB}))}catch(e){}};
+const eur=v=>v.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function priceOf(p){const b=p.pr||PRICE(p)||{pk:'–',v:null},o=PO[p.id]||{},evp=o.evp??b.v,ek=o.ek??(evp==null?null:evp/1.2*(1-RAB/100));return{pk:b.pk,evp,evpCa:o.evp==null&&!!b.ca,ek,ekCa:o.ek==null}}
+const priceTxt=p=>{const x=priceOf(p);return x.evp==null?'':`EVP ${x.evpCa?'ca. ':''}${eur(x.evp)} · EK ${x.ekCa?'ca. ':''}${eur(x.ek)} · ${x.pk}`};
+/* ---------- Primary Effect Zone: flachster Abschnitt (mind. 150 m) der Pistenlinie laut OpenSkiMap, Stand 24.12.2026: [Höhe, Gefälle %, Breite, Länge] ---------- */
+const PEZ={p1:[1333,9.1,47.43355,12.37001],p3:[1991,12.2,46.57821,7.94003],p4:[895,17.2,47.26495,14.68703],p5:[1355,12.4,47.68084,14.16545],p6:[913,19.6,47.60506,15.75803],p7:[2075,15.2,46.51424,12.04528],p8:[1839,7.2,46.86557,12.78676],p9:[2047,18.3,44.95528,6.88421],p10:[2101,6.9,46.18102,7.36633],'r-vcg':[2269,24.3,45.27236,6.93049],'r-bach':[970,5.6,49.27746,20.30967],'r-suga':[1349,17.6,36.51567,138.31664],'r-pila-lb':[2594,5.4,45.65682,7.30289],'r-pila-bo':[1996,14.9,45.68334,7.31743],'r-pila-nv':[2028,13.2,45.67278,7.3111],'r-reit-sg':[1647,15.9,47.36317,13.58911],'r-reit-gs':[1647,15.9,47.36317,13.58911],'r-lienz-fa':[1882,6.4,46.86604,12.79395],'r-vt':[2662,17.4,45.29528,6.60082],'r-form':[1935,21.9,42.75769,-0.38289],'r-lack':[1068,25.4,47.85942,15.15756]};
+let PZO={};try{PZO=JSON.parse(localStorage.getItem('rw-pez')||'{}')}catch(e){} // von Hand gesetzte Höhen je Piste
+// flachster Abschnitt aus 3D-Linien [{lat,lon,z}]; der Zielauslauf (unterste 8 %) zählt nicht, dafür gibt es den Messpunkt Ziel
+function flattest(lines,hs,hz){let best=null;for(const g of lines){const Q=[];g.forEach((q,i)=>{if(i){const a=g[i-1],k=Math.max(1,Math.round(dist(a,q)/20));for(let j=1;j<=k;j++)Q.push({lat:a.lat+(q.lat-a.lat)*j/k,lon:a.lon+(q.lon-a.lon)*j/k,z:a.z+(q.z-a.z)*j/k})}else Q.push(q)});
+  const D=[0];for(let i=1;i<Q.length;i++)D.push(D[i-1]+dist(Q[i-1],Q[i]));
+  for(let i=0,j=0;i<Q.length;i++){while(j<Q.length-1&&D[j]-D[i]<150)j++;if(D[j]-D[i]<150)break;const h=(Q[i].z+Q[j].z)/2;if(!(h<=hs&&h>=hz+(hs-hz)*.08))continue;const sl=Math.abs(Q[i].z-Q[j].z)/(D[j]-D[i])*100,m=Q[(i+j)>>1];if(!best||sl<best[1])best=[Math.round(h),+sl.toFixed(1),+m.lat.toFixed(5),+m.lon.toFixed(5)]}}
+ return best}
+const pezAuto=v=>{const a=v.pez||PEZ[v.id],hs=num('hs')??v.hs,hz=num('hz')??v.hz;if(a&&a[0]<=hs&&a[0]>=hz)return{h:a[0],a};return{h:Math.round((hs+hz)/2),a:null}};
+function setPez(){const v=venue();$('hp').value=PZO[v.id]??pezAuto(v).h}
+function notePez(){const v=venue(),x=pezAuto(v),man=PZO[v.id]!=null;
+ $('pznote').textContent='Primary Effect Zone = der Abschnitt, in dem die Wachswahl am meisten zählt (Gleitstücke, Flachstücke, langsame oder saugende Passagen). '+(man?'Höhe von dir gesetzt. Feld leeren stellt den Vorschlag wieder her.':x.a?`Vorschlag: flachster Abschnitt der Piste laut OpenSkiMap, ca. ${x.h} m, rund ${f1(x.a[1])} % Gefälle auf 150 m. Bitte mit dem Kurs vergleichen.`:`Kein Höhenprofil für diese Piste vorhanden, daher ca. Mitte der Strecke (${x.h} m). Bitte die Höhe des Flachstücks eintragen.`)}
+/* ---------- Service: Erstpräparation nach dem Schliff laut Referenz v4.2 ---------- */
+const pid=id=>P.find(p=>p.id===id)||EXTRA.find(p=>p.id===id);
+const nl=(mk,n,pk,v)=>({id:'n-'+n,mk,n,pr:{pk,v,ca:true}});
+const SERVICE=g=>[
+ {mk:'Swix',n:'Swix: PS10, dann PS6',use:['xi84','swPS10 Gelb','swPS6 Blau'].map(pid),dur:g?'grobe Struktur: PS6 bei ca. 160 °C':'1× weich, mind. 2× PS6; für kalte Bedingungen mehrere Male mehr',
+  ol:['Belagshärchen mit Fibertex fein T266 entfernen, dann ovale Stahlbürste T179O','Gleitzone mit Glide Wax Cleaner auf Fiberlene abwischen','Feine Stahlbürste vor und zurück, abwischen, 5–10 min trocknen, kräftig ausbürsten',...(g?['PS6 bei ca. 160 °C einbügeln, auskühlen, abziehen, bürsten']:['PS10 (oder BP99) bei ca. 120 °C einbügeln','Mind. 10 min auskühlen, besser über Nacht, abziehen, 5–10 Züge bürsten','PS6 bei ca. 140 °C: 3× überbügeln ohne Abziehen, dann auskühlen, abziehen, bürsten','Den PS6-Schritt mind. 1× wiederholen'])],note:'Swix nennt nicht, ob der Ablauf für Alpin oder Langlauf gilt.'},
+ {mk:'Vola',n:'Vola: R021 und harte Base',use:[pid('xr21'),pid('vbh')],alt:'MX901 aus dem Lager: laut Vola zum Imprägnieren neuer Ski, Bügeltemperatur 115 °C (Verpackung).',dur:'3–4 Blöcke zu je ca. 4 Wachsgängen',
+  ol:['R021 mehrmals einbügeln (110 °C laut Packung im Vola-Video, eigene Packung prüfen) und jeweils warm abziehen','3–4× R021 einbügeln','1× harte Base einbügeln','Mehrere Stunden auskühlen, abziehen','Den ganzen Block 3–4× wiederholen'],note:'Ablauf aus dem Vola-Handbuch 2006/07.'},
+ {mk:'Vola',n:'Vola: MX901 zum Imprägnieren',use:[pid('xr21'),pid('vmx901')],dur:'keine Herstellerangabe zur Anzahl',
+  ol:['R021 einbügeln und warm abziehen','MX901 bei 115 °C (Verpackung) einbügeln','Mind. 2 h auskühlen','Mit Plexi abziehen','Bronze, Nylon, Rosshaar'],note:'MX901 laut Vola-Handbuch 2025 zum Imprägnieren neuer Ski, dort mit Thermohülle Thermojomax.'},
+ {mk:'Toko',n:'Toko: Base Performance',use:[pid('xtr'),pid('tbpyellow'),pid('tbpred')],dur:'„mehrmals“, keine Zahl vom Hersteller',
+  ol:['Mit Feinstahl- oder Kupferbürste reinigen','Wax Remover auftragen und einarbeiten, abtrocknen lassen, mit Kupfer ausbürsten','Mehrmals heiß einwachsen: yellow 130 °C, red 140 °C, blue 150 °C','Mind. 1 h auskühlen, abziehen','Kupfer- und Polierbürste'],note:'Toko-Beitrag 2017 (Langlauf): zuerst einige Male weiches, dann hartes Wachs.'},
+ {mk:'Maplus',n:'Maplus: Clean und Soft Base',use:[nl('Maplus','Maplus Clean','500 ml',40),nl('Maplus','Maplus Soft Base','250 g',25)],dur:'Bügeleisen: ca. 30 Wachsgänge bis zur vollen Sättigung; Thermo-Bag: mind. 2',
+  ol:['Clean auftragen, mit Pinsel verteilen','Weiche Messingbürste, 2 min wirken lassen','Mit Fiberlene abnehmen, mind. 2×, ca. 20 min trocknen','Soft Base (120–130 °C) einbügeln, jedes Mal auskühlen; oder Thermo-Bag 55–60 °C, 8–24 h','Abziehen, dann Hard Steel, Hard Brass, Soft Steel, Soft Brass (je 3 Züge)','Schutzschicht: Soft oder Med Base'],note:'Clean entfernt laut Maplus auch die Emulsionsreste der Schleifmaschine.'},
+ {mk:'Holmenkol',n:'Holmenkol: Alphamix oder Betamix',use:[nl('Holmenkol','Holmenkol Wax Ab','–',20),nl('Holmenkol','Holmenkol Alphamix Yellow','150 g',22)],dur:'mind. 2×, „mehrmals“ bis zur Sättigung',
+  ol:['Belagshärchen mit scharfer Plexi- oder Nirostaklinge abziehen','Belag mit Pad Set leicht aufrauen','Wax Ab aufsprühen, mit Care Fleece säubern','Alphamix Yellow (115–125 °C) oder Betamix Red (125–135 °C) einbügeln','1–2 h abkühlen lassen, abziehen','Oval Brush Steel oder Speed Brush Bronze','Erneut Base Wax einbügeln'],note:'Kanten zwischen den beiden Wachsgängen bearbeiten.'}];
+const LAYERS={
+ trbase:{t:'Trainingswachs',w:'Vortag'},
+ trfin:{t:'Training: Liquid / Paste',w:'Trainingstag'},
+ base:{t:'Basis / Grundwachs',w:'Vortag'},
+ race:{t:'Rennwachs',w:'Vortag'},
+ powder:{t:'Rennpulver',w:'Vortag / Vorabend'},
+ bloc:{t:'Finish fest, kalt (Block / Stift)',w:'Vorabend'},
+ liquid:{t:'Finish Liquid',w:'Renntag'}
+};
+const layersFor=d=>d==='SL'?[['base'],['race','optional'],['bloc','optional'],['liquid']]:d==='RS'?[['base'],['race'],['powder','optional'],['bloc'],['liquid']]:[['base'],['race'],['powder'],['bloc'],['liquid']];
+
+/* ---------- Bewertung ---------- */
+const fitT=(T,t)=>{if(T==null||!t)return .6;const lo=Math.min(...t),hi=Math.max(...t),m=(lo+hi)/2,h=(hi-lo)/2||1;
+ if(T>=lo&&T<=hi)return 1-.3*Math.abs(T-m)/h;const d=T<lo?lo-T:T-hi;return Math.max(0,.6-.2*d)};
+const fitR=(v,r,w=10)=>{if(v==null||!r)return .8;if(v>=r[0]&&v<=r[1])return 1;const d=v<r[0]?r[0]-v:v-r[1];return Math.max(0,1-d/w)*.6};
+const shiftFor={SL:-3,RS:-2,SG:-1,AF:0};
+function refT(p,c,shift=0){const s=c.snow,a=c.air;let T=p.b==='snow'?s:p.b==='air'?a:p.b==='both'?(s!=null&&a!=null?(s+a)/2:(s??a)):null;return T==null?null:T+shift}
+function score(p,c,disc){
+ const why=[];const shift=p.L==='base'&&p.t?shiftFor[disc]:0;const T=refT(p,c,shift);
+ const tS=p.t?fitT(T,p.t):.75,tOk=!p.t||(T!=null&&T>=Math.min(...p.t)&&T<=Math.max(...p.t));
+ if(p.t){const lbl=p.b==='snow'?'Schnee':p.b==='air'?'Luft':'Schnee/Luft';why.push(`${lbl} ${sgn(T)} °C${shift?` (inkl. ${shift} °C härter für ${disc})`:''} ${tS>=.7?'im Bereich':'außerhalb'} ${rng(p.t)}`)}
+ else why.push('kein Temperaturbereich – Wahl nach Disziplin');
+ const ds=p.d[disc]??.7;if(ds===0)return{s:0,fit:false,why:['nicht für '+DN[disc]]};
+ let hS=.8,sS=.8;
+ if(p.vola&&VM[p.vola.line]){
+  const ln=p.vola.line,moly=ln==='LMM'||ln==='HMM',tab=VM[ln];
+  const key=moly?'kunst':(c.type==='kunst'?'alt':c.type);
+  const r=tab[key]?.[p.vola.c];
+  if(r===null){return{s:0,fit:false,why:[`laut Vola-Tabelle kein ${LN[ln]} ${p.vola.c} bei ${SN[c.type]}`]}}
+  hS=fitR(c.step,r,3);why.push(`Feuchtestufe ${c.step} ${hS===1?'im':'außerhalb'} Vola-Bereich ${r[0]}–${r[1]}`);
+  if(moly){sS=c.type==='kunst'?1:c.type==='alt'?.7:.3;why.push(c.type==='kunst'?'Moly für Kunstschnee':`Moly bei ${SN[c.type]} weniger passend`)}
+  else{sS=c.type==='kunst'?.5:1;if(c.type==='kunst')why.push('Kunstschnee: Vola empfiehlt Moly')}
+  const s=tS*.45+hS*.25+sS*.15+ds*.15;return{s,why,fit:tOk&&hS===1&&sS>=.5}
+ }
+ if(p.h){hS=fitR(c.rh,p.h,15);why.push(`Luftfeuchte ${c.rh==null?'–':Math.round(c.rh)} % ${hS===1?'im':'außerhalb'} Bereich ${p.h[0]}–${p.h[1]} %`)}
+ if(p.sn){sS=p.sn[c.type]??.8;if(sS>=.9)why.push(`passt zu ${SN[c.type]}`);else if(sS<.6)why.push(`weniger für ${SN[c.type]}`)}
+ if(p.note)why.push(p.note);
+ return{s:tS*.45+hS*.15+sS*.2+ds*.2,why,fit:tOk&&hS>=.8&&sS>=.5};
+}
+const inL=(layer,stockOnly)=>P.filter(p=>(p.L===layer||p.trL===layer)&&!MKOFF.has(p.mk)&&(!stockOnly||p.st));
+const rank=(layer,c,disc,stockOnly)=>inL(layer,stockOnly).map(p=>({p,...score(p,c,disc)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+// Bester Kompromiss: Durchschnitt der Wertung über alle Messpunkte mit Werten
+const rankC=(layer,cs,disc,stockOnly)=>inL(layer,stockOnly).map(p=>{const r=cs.map(c=>score(p,c,disc));return{p,s:r.reduce((a,x)=>a+x.s,0)/(r.length||1),fit:r.length===3&&r.every(x=>x.fit),r}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||b.fit-a.fit);
+
+/* ---------- Zustand ---------- */
+// Globale Modelle laufen überall; dazu je Region die hochauflösenden Regionalmodelle (zählen ab 48 h vor dem Start doppelt)
+const GLOBAL=[['icon_seamless','DWD ICON',0],['ecmwf_ifs025','ECMWF IFS',0],['gfs_seamless','NOAA GFS',0],['meteofrance_seamless','Météo-France',0],['ukmo_seamless','UK Met Office',0]];
+const REGIONS=[
+ {n:'Alpen',box:[43.3,48.8,4.5,17.5],m:[['geosphere_arome_austria','GeoSphere AROME Austria · 2,5 km',1],['icon_d2','DWD ICON-D2 · 2 km',1],['meteoswiss_icon_ch1','MeteoSwiss ICON-CH1 · 1 km',1],['meteoswiss_icon_ch2','MeteoSwiss ICON-CH2 · 2 km',1]]},
+ {n:'Nordisch',box:[53.5,72,-1,33],m:[['metno_nordic','MET Norway Nordic · 1 km',1],['icon_eu','DWD ICON-EU · 7 km',1]]},
+ {n:'Nordamerika',box:[24,62,-140,-52],m:[['gfs_hrrr','NOAA HRRR · 3 km',1],['ncep_nbm_conus','NOAA NBM · 2,5 km',1],['gem_hrdps_continental','Kanada GEM HRDPS · 2,5 km',1],['gem_regional','Kanada GEM Regional · 10 km',1]]},
+ {n:'Europa',box:[34,72,-25,45],m:[['icon_eu','DWD ICON-EU · 7 km',1]]}];
+const regionOf=(lat,lon)=>REGIONS.find(r=>lat>=r.box[0]&&lat<=r.box[1]&&lon>=r.box[2]&&lon<=r.box[3])||null;
+const modelsFor=(lat,lon)=>{const r=regionOf(lat,lon),g=GLOBAL.slice();if(r?.n==='Nordamerika')g.push(['gem_seamless','Kanada GEM global',0]);return{reg:r?r.n:'',list:g.concat(r?r.m:[])}};
+let MODELS=GLOBAL.slice(),REG='';
+const FINE_H=48; // ab 48 h vor dem Start zählen die Regionalmodelle doppelt
+const VARS=['temperature_2m','relative_humidity_2m','dew_point_2m','snowfall','rain','cloud_cover','wind_speed_10m','freezing_level_height'];
+let disc='SL',WX=null;
+// Eigene Startzeit Lauf 1 = Rennbeginn + (Startnummer − 1) × Intervall; ohne Startliste = Rennbeginn
+const effTime=()=>{const t=$('time').value||'10:00',b=num('bib'),s=num('intv');if(!b||!s||area!=='race')return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
+const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
+$('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost',...OV];
+const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
+let HALL=null,struk='mittel';
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const num=id=>{const v=$(id).value;return v===''?null:Number(v)};
+const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+
+function save(){try{const o={disc,area,struk};ids.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('rw-state',JSON.stringify(o))}catch(e){}}
+function restore(){let o={};try{o=JSON.parse(localStorage.getItem('rw-state')||'{}')}catch(e){}
+ fillVenues();ids.forEach(i=>{if(o[i]!==undefined){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}});
+ area=o.area||(o.train?'training':'race');struk=o.struk||'mittel';
+ if(o.disc)disc=o.disc;if(!$('date').value)$('date').value=ymd(new Date(Date.now()+864e5));
+ if(!$('hs').value)applyVenue();setPez();setDisc(disc);setArea(area)}
+function fillVenues(){const cur=$('venue').value;$('venue').innerHTML=(own.length?'<optgroup label="Eigene Pisten">'+own.map(v=>`<option value="${esc(v.id)}">${esc(v.n)}</option>`).join('')+'</optgroup>':'')+'<optgroup label="Vorlagen (Richtwerte)">'+PRESET.map(v=>`<option value="${v.id}">${esc(v.n)}</option>`).join('')+'</optgroup>';if(cur&&allV().some(v=>v.id===cur))$('venue').value=cur}
+const venue=()=>allV().find(v=>v.id===$('venue').value)||PRESET[0];
+function applyVenue(){const v=venue();$('hs').value=v.hs;$('hz').value=v.hz;$('inj').checked=!!v.inj;$('cam').checked=false;clearOV();HALL=null;setPez();noteVenue()}
+function noteVenue(){const v=venue();$('vnote').textContent=(v.indoor?'Skihalle: Es zählt das Hallenklima, nicht das Wetter draußen – Luft- und Schneetemperatur und Luftfeuchte vor Ort messen und unter „Override Weather Data“ eintragen. · ':'')+(own.includes(v)?'Eigene Piste':'Vorlage – Höhen sind Richtwerte, mit dem FIS-Programm prüfen')+(v.src?' ('+v.src+')':'')+` · ${v.lat.toFixed(3)}, ${v.lon.toFixed(3)} · Höhendifferenz ${(num('hs')??0)-(num('hz')??0)} m`;
+ $('delp').hidden=!own.includes(v)}
+function setDisc(d){disc=d;document.querySelectorAll('#disc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));$('t2wrap').hidden=area!=='race'||!(d==='SL'||d==='RS')}
+function setArea(a){area=a;const sv=a==='service',rc=a==='race';document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));
+ $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep'].forEach(i=>$(i).hidden=sv);
+ document.querySelectorAll('[data-race]').forEach(e=>e.hidden=!rc);$('eh2').textContent=rc?'Renntag':'Trainingstag';$('dlab').textContent=rc?'Renndatum':'Datum';$('tlab').textContent=rc?'Startzeit (Lauf 1)':'Trainingsbeginn';
+ if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);mapKey='';}
+
+/* ---------- Wetter ---------- */
+/* ---------- Skihallen: Hallenklima von der Website der Halle ---------- */
+// Die Websites erlauben keinen direkten Abruf aus dem Browser → öffentlicher Weiterleiter (allorigins.win); übertragen wird nur die Adresse der Hallen-Website.
+async function hallClimate(v){
+ const box=$('hallmsg');
+ HALL=null;
+ if(!v.indoor||!v.hall){box.hidden=true;render();return}
+ const H=v.hall,link=`<a href="${H.url}" target="_blank" rel="noopener">Website der Halle</a>`;box.hidden=false;box.innerHTML='Lese Hallenklima von der '+link+' …';
+ let air=null,hum=null,live=false,err='';
+ if(H.live)for(let k=0;k<2&&air==null;k++){if(k)await new Promise(r=>setTimeout(r,1500));const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(H.url),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();
+   const m=t.match(H.live);if(m){air=Number(m[1]);live=true}const hm=H.hum&&t.match(H.hum);if(hm)hum=Number(hm[1])}
+  catch(e){err=e.name==='AbortError'?'Zeitüberschreitung':e.message}finally{clearTimeout(tm)}}
+ if(venue()!==v)return; // inzwischen andere Piste gewählt
+ if(air==null&&H.air!=null)air=H.air;
+ const now=new Date(),hhmm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+ if(air!=null||hum!=null)HALL={air,rh:hum};const pa=!!HALL;
+ box.innerHTML=(air!=null?`Hallenklima ${live?'live':''} von der ${link}: Luft <b>${sgn(air)} °C</b>${live?' (abgerufen '+hhmm+')':' – '+esc(H.note)}`:`Keine Hallentemperatur auf der ${link} (${esc(H.note||err)}).`)+
+  (hum!=null?` · Luftfeuchte <b>${Math.round(hum)} %</b>`:' · Luftfeuchte gibt die Halle nicht an – vor Ort messen und eintragen.')+
+  (live?'':err&&H.live?` Live-Abruf fehlgeschlagen (${esc(err)}), daher Wert laut Website.`:'')+
+  (pa?' Gilt als Prognose für alle drei Messpunkte (das Wetter draußen zählt in der Halle nicht). Eigene Messwerte haben Vorrang.':'');
+ render();
+}
+async function loadWX(){
+ if(venue().indoor){WX=null;$('wmsg').innerHTML='<div class="msg">Skihalle: Das Wetter draußen zählt nicht – gerechnet wird nur mit dem Hallenklima bzw. deinen Messwerten.</div>';await hallClimate(venue());return}
+ const date=$('date').value,today=ymd(new Date());const msg=t=>$('wmsg').innerHTML=t?`<div class="msg${t.e?' err':''}">${esc(t.m)}</div>`:'';
+ if(!date){msg({m:'Bitte Datum wählen.',e:1});return}
+ const last=addD(today,15),first=addD(today,-92);
+ if(date>last){msg({m:`Prognosen reichen bis ${last.split('-').reverse().join('.')}. Bis dahin mit eigenen Messwerten arbeiten oder später laden.`,e:1});return}
+ if(date<addD(first,1)){msg({m:'Dieses Datum liegt mehr als 92 Tage zurück – dafür gibt es hier keine Daten.',e:1});return}
+ const d0=addD(date,-10)<first?first:addD(date,-10);
+ const v=venue(),hs=num('hs'),hz=num('hz');if(hs==null||hz==null){msg({m:'Bitte Start- und Zielhöhe eintragen.',e:1});return}
+ msg({m:'Lade Prognosen für Start- und Zielhöhe …'});$('load').disabled=true;
+ try{
+  const get=async(el,list)=>{const u=`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&elevation=${el}&hourly=${VARS.join(',')}&models=${list.map(m=>m[0]).join(',')}&timezone=auto&start_date=${d0}&end_date=${date}`;
+   let last;for(let t=0;t<2;t++){try{const r=await fetch(u);const j=await r.json().catch(()=>null);if(r.ok&&j&&!j.error)return j;last=new Error(j?.reason||'HTTP '+r.status);if(r.status===400)break}catch(e){last=e}await new Promise(r=>setTimeout(r,1500))}throw last};
+  // Stufe 1: globale + Regionalmodelle · Stufe 2: nur globale · Stufe 3: jedes globale Modell einzeln, Ergebnisse zusammenführen
+  const M=modelsFor(v.lat,v.lon);let used=M.list,reg=M.reg,js,jz,note='';
+  try{[js,jz]=await Promise.all([get(hs,used),get(hz,used)])}catch(e1){
+   msg({m:'Regionalmodelle nicht verfügbar – lade globale Modelle …'});used=GLOBAL;reg='';note=' Regionalmodelle waren nicht abrufbar ('+e1.message+'), gerechnet wird mit den globalen Modellen.';
+   try{[js,jz]=await Promise.all([get(hs,used),get(hz,used)])}catch(e2){
+    // einzeln geladene Modelle liefern Variablen ohne Modell-Suffix → Suffix ergänzen, dann zusammenführen
+    const sfx=(j,m)=>{for(const k of Object.keys(j.hourly))if(k!=='time'&&!k.endsWith('_'+m)){j.hourly[k+'_'+m]=j.hourly[k];delete j.hourly[k]}return j};
+    const parts=await Promise.all(GLOBAL.map(([m])=>Promise.all([get(hs,[[m]]),get(hz,[[m]])]).then(p=>p.map(j=>sfx(j,m))).catch(()=>null)));
+    const good=parts.filter(Boolean);if(!good.length)throw e2;
+    const merge=k=>{const base=good[0][k];for(const p of good.slice(1))Object.assign(base.hourly,p[k].hourly);return base};
+    js=merge(0);jz=merge(1);used=GLOBAL.filter((m,k)=>parts[k]);note=used.length<GLOBAL.length?' Nur '+used.length+' von '+GLOBAL.length+' globalen Modellen erreichbar.':' Modelle mussten einzeln geladen werden.'}}
+  if(venue()!==v||$('date').value!==date||num('hs')!==hs||num('hz')!==hz){msg({m:'Piste, Datum oder Höhe wurde während des Ladens geändert – bitte „Wetter laden“ nochmal tippen.'});$('load').disabled=false;render();return}
+  MODELS=used;REG=reg;WX={js,jz,date,hs,hz,v:v.n,reg,note};msg(note?{m:note.trim()}:null);
+ }catch(e){WX=null;msg({m:'Wetter konnte nicht geladen werden ('+e.message+'). Internetverbindung prüfen und „Wetter laden“ nochmal tippen. In der Artifact-Ansicht sind externe Abrufe gesperrt – dann die Datei lokal im Browser öffnen.',e:1})}
+ $('load').disabled=false;render();
+}
+const hourIdx=(j,date,time)=>j.hourly.time.indexOf(`${date}T${(time||'10:00').slice(0,2)}:00`);
+const mv=(j,v,m,i)=>{const a=j.hourly[`${v}_${m}`];const x=a?a[i]:null;return x==null||isNaN(x)?null:x};
+// „Seamless“-Globalmodelle enthalten in den ersten Tagen das Regionalmodell desselben Dienstes (ICON→ICON-D2/EU, GFS→HRRR, GEM→HRDPS).
+// Liefern beide denselben Wert, zählt nur das Regionalmodell.
+const SEAM={icon_seamless:['icon_d2','icon_eu'],gfs_seamless:['gfs_hrrr'],gem_seamless:['gem_hrdps_continental','gem_regional']};
+const dupOf=(j,m,i)=>{const a=mv(j,'temperature_2m',m,i);if(a==null||!SEAM[m])return null;return SEAM[m].find(r=>MODELS.some(x=>x[0]===r)&&mv(j,'temperature_2m',r,i)===a&&mv(j,'relative_humidity_2m',r,i)===mv(j,'relative_humidity_2m',m,i))||null};
+const dupD2=(j,m,i)=>!!dupOf(j,m,i);
+const vals=(j,v,i)=>MODELS.filter(([m])=>!dupD2(j,m,i)).map(([m,,f])=>[mv(j,v,m,i),f]).filter(x=>x[0]!=null);
+const mm=(j,v,i)=>med(vals(j,v,i).map(x=>x[0]));
+const wmed=(pairs)=>{pairs=pairs.filter(p=>p[0]!=null).sort((a,b)=>a[0]-b[0]);if(!pairs.length)return null;const tot=pairs.reduce((s,p)=>s+p[1],0);let c=0;
+ for(let k=0;k<pairs.length;k++){c+=pairs[k][1];if(c>tot/2)return pairs[k][0];if(c===tot/2)return (pairs[k][0]+pairs[k+1][0])/2}return pairs.at(-1)[0]};
+// Vorlaufzeit in Ortszeit des Rennorts (z. B. Big Sky −8 h gegenüber Österreich)
+const leadH=(date,time)=>{const [y,m,d]=date.split('-').map(Number),[hh,mi]=(time||'10:00').split(':').map(Number),off=WX?.js?.utc_offset_seconds;
+ if(off==null)return(new Date(y,m-1,d,hh,mi)-Date.now())/36e5;return(Date.UTC(y,m-1,d,hh,mi)-off*1000-Date.now())/36e5};
+const wm=(j,v,i,fw)=>wmed(vals(j,v,i).map(([x,f])=>[x,f?fw:1]));
+function wxAt(time){
+ if(!WX||venue().indoor)return null;const {js,jz,date}=WX;const i=hourIdx(jz,date,time);if(i<0)return null;
+ const lead=leadH(date,time),fw=lead<=FINE_H?2:1;
+ const g=(j,v)=>med([wm(j,v,i,fw),wm(j,v,Math.min(i+1,j.hourly.time.length-1),fw)]);
+ const nFine=MODELS.filter(([m,,f])=>f&&mv(jz,'temperature_2m',m,i)!=null).length;
+ const aS=g(js,'temperature_2m'),aZ=g(jz,'temperature_2m');
+ // Primary Effect Zone: nach Höhe zwischen Start und Ziel interpoliert
+ const hS=WX.hs,hZ=WX.hz,hP=num('hp')??(hS+hZ)/2,q=hS===hZ?.5:Math.max(0,Math.min(1,(hP-hZ)/(hS-hZ)));
+ const at=v=>{const a=g(js,v),b=g(jz,v);return{S:a??b,Z:b??a,P:a!=null&&b!=null?b+(a-b)*q:(a??b)}};
+ const A=at('temperature_2m'),H=at('relative_humidity_2m'),Dw=at('dew_point_2m');
+ const pt=Object.fromEntries(['S','P','Z'].map(k=>[k,{air:A[k],rh:H[k],snow:Dw[k]!=null?Math.min(0,Dw[k]):null}]));
+ return{i,lead,fw,nFine,pt,airS:aS,airZ:aZ,air:aS!=null&&aZ!=null?(aS+aZ)/2:(aS??aZ),rh:med([g(js,'relative_humidity_2m'),g(jz,'relative_humidity_2m')]),
+  dew:med([g(js,'dew_point_2m'),g(jz,'dew_point_2m')]),cloud:g(jz,'cloud_cover'),wind:g(js,'wind_speed_10m'),fl:g(jz,'freezing_level_height'),snowfall:g(jz,'snowfall')}
+}
+function history(){
+ if(!WX||venue().indoor)return null;const j=WX.jz,i0=hourIdx(j,WX.date,effTime());const days={};
+ j.hourly.time.forEach((t,i)=>{if(i0>=0&&i>i0)return;const d=t.slice(0,10);const o=days[d]||(days[d]={d,tmin:99,tmax:-99,snow:0,rain:0});const T=mm(j,'temperature_2m',i);
+  if(T!=null){o.tmin=Math.min(o.tmin,T);o.tmax=Math.max(o.tmax,T)}o.snow+=mm(j,'snowfall',i)||0;o.rain+=mm(j,'rain',i)||0});
+ let fresh=0;for(let i=Math.max(0,i0-72);i<=i0;i++)fresh+=mm(j,'snowfall',i)||0;
+ return{days:Object.values(days),fresh}
+}
+function snowType(h,inj){
+ if(!h)return{type:inj?'kunst':'alt',why:inj?'Ohne Prognose: Piste technisch beschneit/injiziert angenommen.':'Ohne Prognose: alt/umgewandelt angenommen.'};
+ const ds=h.days,last=[...ds].reverse().find(d=>d.snow>=1),ft=ds.filter(d=>d.tmax>.5&&d.tmin<-.5).length,rain=ds.reduce((s,d)=>s+d.rain,0);
+ const base=`Letzter Schneefall ≥1 cm: ${last?last.d.split('-').reverse().slice(0,2).join('.')+'. ('+f1(last.snow)+' cm)':'keiner in den 10 Tagen'} · Frost-Tau-Tage: ${ft} · Regen: ${f1(rain)} mm.`;
+ if(h.fresh>=5)return{type:'neu',why:`${f1(h.fresh)} cm Neuschnee in den 72 h vor dem Start → Neuschnee. `+base};
+ if(inj)return{type:'kunst',why:'Piste technisch beschneit/injiziert, kein nennenswerter Neuschnee in 72 h → Kunstschnee/eisig. '+base};
+ return{type:'alt',why:(ft||rain>1?'Frost-Tau-Wechsel bzw. Regen → umgewandelter Schnee. ':'Kein Neuschnee in 72 h → alter Schnee. ')+base};
+}
+// Taupunkt (Magnus) – Schätzung der Schneetemperatur aus gemessener Luft und Feuchte
+const dewOf=(T,rh)=>{const g=Math.log(Math.max(1,rh)/100)+17.62*T/(243.12+T);return 243.12*g/(17.62-g)};
+const stepFrom=(rh,air)=>{if(rh==null)return 4;let s=Math.round((rh-20)/10)+1;if(air!=null)s+=air>3?2:air>0?1:0;return Math.max(1,Math.min(8,s))};
+
+/* ---------- Rendern ---------- */
+function conditions(){
+ const w=wxAt(effTime()),w2=(disc==='SL'||disc==='RS')&&$('time2').value?wxAt($('time2').value):null,h=history();
+ const st=snowType(h,$('inj').checked);if($('cam').checked){st.type='kunst';st.why='Webcam: nur die Piste ist schneebedeckt → 100 % Kunstschnee. '+st.why.replace(/^.*?→ [^.]*\. /,'')}
+ const lsn=$('cam').checked?'':$('lsn').value;const type=lsn||st.type;
+ // je Messpunkt: Prognose (bzw. Hallenklima) und darüber die eigenen Messwerte
+ const est=(a,r)=>a==null?null:Math.min(0,r!=null?dewOf(a,r):a-1);
+ const base=(W,k)=>W?W.pt[k]:HALL&&venue().indoor?{air:HALL.air,rh:HALL.rh,snow:est(HALL.air,HALL.rh)}:{air:null,snow:null,rh:null};
+ const fin=c=>({...c,type,step:$('lst').value?Number($('lst').value):stepFrom(c.rh,c.air)});
+ const pts=PTS.map(([k,n])=>{const f=base(w,k),m={air:num('o'+k+'a'),snow:num('o'+k+'s'),rh:num('o'+k+'h')},own=m.air!=null||m.snow!=null||m.rh!=null;
+  const c={air:m.air??f.air,rh:m.rh??f.rh};c.snow=m.snow??(m.air!=null||m.rh!=null?est(c.air,c.rh):f.snow);c.snowEst=m.snow==null;
+  return{k,n,f,m,own,c:fin(c),ok:c.air!=null||c.snow!=null}});
+ const cs=pts.filter(x=>x.ok).map(x=>x.c),cs2=w2?PTS.map(([k])=>fin({...w2.pt[k],snowEst:true})):null;
+ return{w,w2,h,st,pts,cs,cs2,type,hasOwn:pts.some(x=>x.own)}
+}
+const hAt=k=>num(k==='S'?'hs':k==='Z'?'hz':'hp');
+function drawOverride(K){
+ for(const {k,f,m,c} of K.pts){$('hh'+k).textContent=hAt(k)==null?'':hAt(k)+' m';
+  const cell=(id,fv,mv,u,fmt,ca)=>{const d=mv!=null&&fv!=null?(id==='h'?Math.round(mv)-Math.round(fv):Math.round((mv-fv)*10)/10+0||0):null,e=$('f'+k+id);$('o'+k+id).classList.toggle('set',mv!=null);
+   e.innerHTML=(fv==null?'<span>Prognose: keine Werte</span>':`<span>${venue().indoor?'Halle':'Prognose'}${hAt(k)!=null&&!venue().indoor?' auf '+hAt(k)+' m':''}</span><b>${ca?'ca. ':''}${fmt(fv)} ${u}</b>`)+(d!=null?`<span class="dl">Differenz ${ca?'ca. ':''}${id==='h'?(d>0?'+':'')+Math.round(d)+' %-Punkte':sgn(d)+' °C'}</span>`:'')};
+  cell('a',f.air,m.air,'°C',sgn);cell('s',f.snow,m.snow,'°C',sgn,true);cell('h',f.rh,m.rh,'%',v=>Math.round(v));
+  if(m.snow==null&&(m.air!=null||m.rh!=null)&&c.snow!=null)$('f'+k+'s').innerHTML+=`<span class="dl">gerechnet mit ca. ${sgn(c.snow)} °C</span>`}
+ const n=OV.filter(i=>$(i).value!=='').length+($('lst').value?1:0)+($('lsn').value?1:0);$('ostat').textContent=n?n+(n===1?' eigener Wert':' eigene Werte')+' aktiv':'Es gelten die Prognosewerte.';$('lclr').disabled=!n;
+}
+const openD=new Set();
+function render(){
+ save();drawMakers();drawInv();if(area==='service'){drawService();return}noteVenue();notePez();try{drawMap()}catch(e){}if(typeof drawPlan==='function')drawPlan().catch(()=>{});const K=conditions();const {w,h,st,pts,cs,cs2}=K;drawOverride(K);const CP=pts[1].c;
+ // Bedingungen
+ $('wlead').textContent=w?`${WX.v} · ${WX.date.split('-').reverse().join('.')} · Start ${WX.hs} m / Ziel ${WX.hz} m · ${w.fw>1?'gewichteter ':''}Median aus ${vals(WX.jz,'temperature_2m',w.i).length} Modellen (${REG?'globale + Regionalmodelle '+REG:'globale Modelle'}) · ${effTime()!==$('time').value?`deine Startzeit ca. ${effTime()} (Rennbeginn ${$('time').value}, Startnummer ${num('bib')}, ${num('intv')} s Intervall)`:TRAIN()?`Trainingsbeginn ${$('time').value}`:`Rennbeginn ${$('time').value}${num('bib')?'':' – Startnummer eintragen, sobald die Startliste da ist (meist am Vorabend)'}`}`:'Noch kein Wetter geladen. Ohne Prognose rechnet die App nur mit deinen Messwerten.';
+ const kk=[];
+ if(w){kk.push([sgn(w.airS)+' °C','Luft am Start'],[sgn(w.pt.P.air)+' °C','Luft Primary Effect Zone'],[sgn(w.airZ)+' °C','Luft im Ziel'],[w.rh==null?'–':Math.round(w.rh)+' %','Luftfeuchte'],['ca. '+sgn(w.pt.P.snow)+' °C','Schnee Primary Effect Zone (Taupunkt)'],[w.fl==null?'–':Math.round(w.fl)+' m','Nullgradgrenze'],[w.wind==null?'–':Math.round(w.wind)+' km/h','Wind am Start'])}
+ kk.push([SN[K.type],($('lsn').value?'Schneeart (beobachtet)':'Schneeart (abgeleitet)')],['Stufe '+CP.step,'Vola-Feuchtestufe Primary Effect Zone']);
+ let cond=kk.map(([b,s])=>`<div class="k"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ for(const x of pts)if(x.own)cond+=`<div class="k live"><b>${sgn(x.c.air)} / ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C</b><span>${x.n} mit Messwerten: Luft / Schnee · ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}</span></div>`;
+ if(cs2)cond+=`<div class="k"><b>${sgn(K.w2.air)} °C</b><span>Lauf 2 um ${esc($('time2').value)} (Mittel Start/Ziel)</span></div>`;
+ $('cond').innerHTML=cond;
+ // Modelle
+ if(w){const r=(j,i)=>MODELS.map(([m,n,f])=>({m,n,f,dup:dupD2(j,m,i),a:mv(j,'temperature_2m',m,i),rh:mv(j,'relative_humidity_2m',m,i),c:mv(j,'cloud_cover',m,i),s:mv(j,'snowfall',m,i)}));
+  const S1=r(WX.js,w.i),Z1=r(WX.jz,w.i);
+  const row=(x,k)=>{const z=Z1[k],none=x.a==null&&z.a==null;
+   return `<tr${none||x.dup?' style="color:var(--mut)"':''}><td>${esc(x.n)}${x.f?` <span class="tag${w.fw>1&&!none?' red':''}">${w.fw>1&&!none?REG+' ×2':REG}</span>`:''}${x.dup?` <span class="tag">= ${esc((MODELS.find(y=>y[0]===dupOf(WX.js,x.m,w.i))||['',''])[1].split(' ·')[0])}</span>`:''}</td>`+
+    (none?`<td colspan="5">${x.f?'keine Daten – reicht nicht bis zum Renntag oder derzeit nicht geliefert':'keine Daten'}</td>`:
+    `<td>${sgn(x.a)}</td><td>${sgn(z.a)}</td><td>${x.rh==null?'–':Math.round(x.rh)+' %'}</td><td>${z.c==null?'–':Math.round(z.c)+' %'}</td><td>${z.s==null?'–':f1(z.s)}</td>`)+'</tr>'};
+  $('models').innerHTML='<table><thead><tr><th>Modell</th><th>Start °C</th><th>Ziel °C</th><th>Feuchte</th><th>Wolken</th><th>Schnee cm/h</th></tr></thead><tbody>'+
+   S1.map(row).join('')+
+   `<tr><td><b>${w.fw>1?'Gewichteter Median':'Median'}</b></td><td><b>${sgn(w.airS)}</b></td><td><b>${sgn(w.airZ)}</b></td><td><b>${w.rh==null?'–':Math.round(w.rh)+' %'}</b></td><td>${w.cloud==null?'–':Math.round(w.cloud)+' %'}</td><td>${f1(w.snowfall)}</td></tr></tbody></table>`+
+   `<p class="small">${!REG?'Für diese Region gibt es keine eigenen hochauflösenden Modelle – gerechnet wird mit den globalen Modellen.':w.nFine?(w.fw>1?`Start in ${Math.max(0,Math.round(w.lead))} h: die ${w.nFine} Regionalmodelle (${REG}) zählen doppelt.`:`Start in ${Math.round(w.lead/24)} Tagen: Regionalmodelle (${REG}) zählen erst ab ${FINE_H} h vor dem Start doppelt.`):`Die hochauflösenden Regionalmodelle (${REG}) reichen noch nicht bis zum Renntag (meist 2–5 Tage) – gerechnet wird mit den globalen Modellen.`}${S1.some(x=>x.dup)?' Grau mit „=“: Globalmodell ist hier identisch mit dem Regionalmodell und wird nicht doppelt gezählt.':''} Zeiten in Ortszeit des Rennorts (${esc(WX.js.timezone||'')}).${WX.note?' '+esc(WX.note):''}</p>`+
+   (Math.abs((w.airS??0)-(w.airZ??0))>=3?`<p class="small">Start und Ziel liegen ${f1(Math.abs(w.airS-w.airZ))} °C auseinander – bei Grenzwerten nach Gleittest wählen; gerechnet wird für jeden Messpunkt einzeln.</p>`:'');
+ }else $('models').innerHTML='<p class="small">–</p>';
+ if(h){const lo=-20,hi=10,x=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  $('hist').innerHTML='<div class="hr small"><span>Tag</span><span>Temperatur −20 … +10 °C</span><span>Schnee</span><span>Regen</span></div>'+h.days.map(d=>`<div class="hr"><span>${d.d.slice(8)}.${d.d.slice(5,7)}.</span><div class="bar" title="${f1(d.tmin)} bis ${f1(d.tmax)} °C"><i style="left:${x(d.tmin)}%;width:${Math.max(1,x(d.tmax)-x(d.tmin))}%"></i><span class="z" style="left:${x(0)}%"></span></div><span>${d.snow>=.1?f1(d.snow)+' cm':'–'}</span><span>${d.rain>=.1?f1(d.rain):'–'}</span></div>`).join('');
+ }else $('hist').innerHTML='';
+ $('snowwhy').textContent=st.why+($('lsn').value?' Überschrieben durch Beobachtung: '+SN[$('lsn').value]+'.':'');
+ // Ergebnisse
+ const L=TRAIN()?[['trbase'],['trfin','optional']]:layersFor(disc);
+ if(!cs.length){['kb','plan','chain','better'].forEach(i=>$(i).innerHTML='');window._sum='';$('sumlead').textContent='Wetter laden oder unter „Override Weather Data“ mindestens eine Lufttemperatur eintragen.';return}
+ const chain=[],plan=[],bet=[],kb=[],only=$('ost').checked;
+ const optH=(x,best,all,key)=>`<div class="opt${best?' best':''}"><div class="nm"><span class="mk" style="background:${MK[x.p.mk]}"></span>${esc(x.p.n)}${x.p.st?' <span class="tag ok">im Lager</span>':` <span class="tag no">nicht im Lager${x.p.stn?' · '+x.p.stn:''}</span>`}${all?' <span class="tag all">passt für alle</span>':''}</div>
+  <div class="sc"><div class="bar"><i style="left:0;width:${Math.round(x.s*100)}%"></i></div>${Math.round(x.s*100)}</div>
+  <div class="pr">${priceTxt(x.p)}</div>
+  <div class="why">${esc(x.p.art)}${x.p.t?' · '+rng(x.p.t)+(x.p.b==='snow'?' Schnee':x.p.b==='air'?' Luft':''):''} — ${esc(x.why.join(' · '))}</div></div>`;
+ for(const [l,opt] of L){
+  const Ac=rankC(l,cs,disc,false),b=rankC(l,cs,disc,true)[0],a=Ac[0],fits=new Set(Ac.filter(x=>x.fit).map(x=>x.p.id));
+  kb.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${LAYERS[l].w}${pts.every(x=>x.ok)?' · '+(fits.size===1?'1 Wachs passt':fits.size+' Wachse passen')+' für alle drei Messpunkte':''}</small></h3><div class="pts">`+pts.map(x=>{
+   const R=x.ok?rank(l,x.c,disc,only):[],key=l+x.k,rest=R.slice(2);
+   return `<div class="pt"><h4>${x.n}${hAt(x.k)!=null?' · '+hAt(x.k)+' m':''}</h4><p class="small">${x.ok?`Luft ${sgn(x.c.air)} °C · Schnee ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C · ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}${x.own?' · <b>mit Messwerten</b>':''}`:'keine Werte'}</p>${R.slice(0,2).map((o,i)=>optH(o,i===0,fits.has(o.p.id))).join('')||(x.ok?'<p class="small">Kein passendes Wachs bei dieser Auswahl.</p>':'<p class="small">Wetter laden oder Messwerte eintragen.</p>')}${rest.length?`<details data-k="${key}"${openD.has(key)?' open':''}><summary>${rest.length} weitere${rest.length===1?' Option':' Optionen'}</summary>${rest.map(o=>optH(o,false,fits.has(o.p.id))).join('')}</details>`:''}</div>`}).join('')+'</div></div>');
+  if(a&&!a.p.st&&(!b||a.s-b.s>=.08))bet.push(`<div class="better"><b>Besser, nicht im Lager (${LAYERS[l].t}):</b> ${esc(a.p.n)}, Wertung ${Math.round(a.s*100)}${b?' statt '+Math.round(b.s*100):', im Lager nichts Passendes'}. ${priceTxt(a.p)}</div>`);
+  if(b&&b.s<.55)bet.push(`<div class="better"><b>${LAYERS[l].t}:</b> Das beste Lagerprodukt passt nur mäßig (${Math.round(b.s*100)}). Bereich prüfen oder Nachkauf erwägen.</div>`);
+  if(b){chain.push(`<div><small>${LAYERS[l].t}${opt?' (optional)':''}</small>${esc(b.p.n)}${b.fit?' <span class="tag all">passt für alle</span>':''}<small>Wertung ${Math.round(b.s*100)}${b.r.length===3?' · Start '+Math.round(b.r[0].s*100)+' / Zone '+Math.round(b.r[1].s*100)+' / Ziel '+Math.round(b.r[2].s*100):''}</small></div>`);plan.push({l,opt,p:b.p})}
+  else chain.push(`<div style="border-color:var(--warn)"><small>${LAYERS[l].t}${opt?' (optional)':''}</small>nicht im Lager${a?' – '+esc(a.p.n):''}</div>`);
+ }
+ // Lauf 2 (Prognose zur zweiten Startzeit, ebenfalls Kompromiss über alle Messpunkte)
+ let l2=null;const C2=cs2&&!TRAIN()?cs2[1]:null;
+ if(C2){const B2=rankC('liquid',cs2,disc,true);if(B2[0]){l2=B2[0].p;chain.push(`<div><small>Lauf 2 (${esc($('time2').value)}, ${sgn(C2.air)} °C)</small>${esc(l2.n)}</div>`)}}
+ $('kb').innerHTML=kb.join('');$('chain').innerHTML=chain.join('');$('better').innerHTML=bet.join('');
+ $('kb').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>d.open?openD.add(d.dataset.k):openD.delete(d.dataset.k)));
+ $('sumlead').textContent=`${TRAIN()?'Training – ':''}${DN[disc]} · ${venue().n} · ${$('date').value.split('-').reverse().join('.')} · ${SN[K.type]}. Bester Kompromiss je Schicht aus dem Lager, Durchschnitt über ${cs.length===3?'alle drei Messpunkte':cs.length===1?'einen Messpunkt':cs.length+' Messpunkte'}:`;
+ // Plan
+ const steps=[];
+ steps.push({h:'Reinigen',when:'Vortag, vor dem Wachsen',p:'Vola Ski Wax Remover R021 (Heißreinigung, 110 °C laut Packung im Vola-Video, eigene Packung prüfen) · bei Fluorverdacht Swix I94 Pro Cleaner',ol:['Schmutz mit Bronze-/Stahlbürste ausbürsten','Cleaner nur bei Bedarf (Swix Glide Wax Cleaner: mit Fiberlene auftragen, 5–10 min trocknen)','Heißreinigung mit R021: einbügeln, warm abziehen (1–2×)','Ausbürsten'],meta:'Für die FIS-Fluorkontrolle: nur fluorfreie Bürsten, Fleeces und Eisen.'});
+ for(const x of plan){const p=x.p;steps.push({h:LAYERS[x.l].t+(x.opt?' (optional)':'')+': '+p.n,when:p.when||LAYERS[x.l].w,ol:p.steps,meta:`${p.art} · Bereich ${p.t?rng(p.t):'ohne Temperaturbereich'}${p.art.startsWith('Heiß')?' · Bügeleisen: '+p.iron:''} · ${p.cool?'Auskühlen/Trocknen: '+p.cool+' · ':''}Bürsten/Werkzeug: ${p.brush||'keine Herstellerangabe'}`})}
+ if(plan.some(x=>x.p.id.startsWith('vbhl')||x.p.id.startsWith('vbml'))&&plan.some(x=>x.l==='race'&&x.p.art==='Heißwachs'))steps.push({h:'Hinweis Aufbau',when:'',ol:['Base Liquid ist keine Grundierung vor dem Einbügeln: entweder Base als Heißwachs + Rennwachs-Block, oder Base Liquid + Race-Liquid.'],meta:'Laut Vola.'});
+ if(C2){const tL=plan.find(x=>x.l==='liquid')?.p;steps.push({h:'Zwischen Lauf 1 und Lauf 2',when:`vor Lauf 2 (${$('time2').value}, Prognose ${sgn(C2.air)} °C)`,ol:['Leicht Kupfer, dann Nylon',`Eine Schicht ${l2?l2.n:'des wärmeren Jet Liquid'}${tL&&l2&&tL.id!==l2.id?' (wärmer als Lauf 1)':''}`,'Keinen Block mehr – überlädt den Ski'],meta:'Toko-Experten-Tipp; gilt sinngemäß für andere Liquids.'})}
+ steps.push({h:'Am Start',when:'vor dem Lauf',ol:['Ski im Schnee reiben bzw. am Start mit Polierpad nachpolieren (Speed)','Bei deutlicher Temperaturänderung unter „Override Weather Data“ neu messen und Finish prüfen'],meta:'Gleittest im Training hat Vorrang vor jeder Tabelle.'});
+ $('plan').innerHTML=steps.map((s,k)=>`<div class="step"><h3>${k+1}. ${esc(s.h)}</h3>${s.when?`<div class="when">${esc(s.when)}</div>`:''}${s.p?`<div class="meta">${esc(s.p)}</div>`:''}<ol>${s.ol.map(o=>`<li>${esc(o)}</li>`).join('')}</ol><div class="meta">${esc(s.meta||'')}</div></div>`).join('');
+ window._sum=`${TRAIN()?'Trainingswachs':'Rennwachs'} – ${DN[disc]}, ${venue().n}, ${$('date').value.split('-').reverse().join('.')}, ${SN[K.type]}\n`+pts.filter(x=>x.ok).map(x=>`${x.n} (${hAt(x.k)} m): Luft ${sgn(x.c.air)} °C, Schnee ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C, ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}${x.own?' (gemessen)':''}`).join('\n')+'\n'+plan.map(x=>`- ${LAYERS[x.l].t}: ${x.p.n} (${LAYERS[x.l].w})`).join('\n')+(l2?`\n- Lauf 2: ${l2.n}`:'');
+}
+/* ---------- Hersteller, Service, Lagerliste ---------- */
+function drawMakers(){
+ if(!$('mks').children.length){$('mks').innerHTML=Object.keys(MK).map(m=>`<label><input type="checkbox" value="${m}" checked><span class="mk" style="background:${MK[m]};margin:0"></span>${m}</label>`).join('');
+  $('mks').addEventListener('change',e=>{e.target.checked?MKOFF.delete(e.target.value):MKOFF.add(e.target.value);render()})}
+ const n=Object.keys(MK).length;$('mkmsg').textContent=MKOFF.size===n?'Kein Hersteller ausgewählt – bitte mindestens einen anhaken.':MKOFF.size?'Nicht berücksichtigt: '+[...MKOFF].join(', ')+'.':'';
+}
+function drawService(){
+ document.querySelectorAll('#struk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===struk));
+ const has=p=>p.st||EXTRA.includes(p);
+ const R=SERVICE(struk==='grob').filter(x=>!MKOFF.has(x.mk)).map((x,i)=>({...x,i,q:x.use.filter(has).length/x.use.length})).sort((a,b)=>b.q-a.q||a.i-b.i);
+ const card=(x,best)=>`<div class="step"${best?' style="border:2px solid var(--red)"':''}><h3><span class="mk" style="background:${MK[x.mk]}"></span>${esc(x.n)} ${x.q===1?'<span class="tag ok">alles im Lager</span>':x.q?'<span class="tag no">teilweise im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</h3>
+  <div class="when">Durchgänge: ${esc(x.dur)}</div><ol>${x.ol.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>
+  <table>${x.use.map(p=>`<tr><td>${esc(p.n)} ${has(p)?'<span class="tag ok">im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</td><td>${priceTxt(p)}</td></tr>`).join('')}</table>
+  <div class="meta" style="margin-top:6px">${esc([x.alt,x.note].filter(Boolean).join(' '))}${struk==='grob'&&x.mk!=='Swix'?' Zur groben Struktur nennt der Hersteller keinen eigenen Ablauf.':''}</div></div>`;
+ $('svc').innerHTML=R.length?`<div class="plan">${R.slice(0,2).map((x,i)=>card(x,i===0)).join('')}</div>`+(R.length>2?`<details${openD.has('svc')?' open':''}><summary>${R.length-2} weitere Abläufe</summary><div class="plan">${R.slice(2).map(x=>card(x)).join('')}</div></details>`:''):'<p class="small">Kein Hersteller ausgewählt.</p>';
+ $('svc').querySelector('details')?.addEventListener('toggle',e=>e.target.open?openD.add('svc'):openD.delete('svc'));
+}
+function drawInv(force){
+ if(!force&&$('inv').contains(document.activeElement))return;if(document.activeElement!==$('rab'))$('rab').value=RAB;
+ const row=p=>{const x=priceOf(p),c=(k,v,ca)=>`<td class="n">${ca?'ca. ':''}<input type="number" min="0" step="0.01" inputmode="decimal" data-id="${esc(p.id)}" data-k="${k}" value="${v==null?'':v.toFixed(2)}" aria-label="${k==='evp'?'EVP':'Händler-EK'} ${esc(p.n)}"> €</td>`;
+  return `<tr><td><span class="mk" style="background:${MK[p.mk]}"></span>${esc(p.n)}<br><span class="small">${esc(p.art)}${x.pk==='–'?'':' · '+x.pk}</span></td>${c('evp',x.evp,x.evpCa)}${c('ek',x.ek,x.ekCa)}</tr>`};
+ $('inv').innerHTML='<thead><tr><th>Produkt / Packung</th><th>EVP inkl. MwSt.</th><th>Händler-EK netto</th></tr></thead><tbody>'+[...P.filter(p=>p.st),...EXTRA].map(row).join('')+'</tbody>';
+}
+
+/* ---------- Suche: Ort (Nominatim, sonst OpenSkiMap) → Pisten (OpenSkiMap, ergänzt durch OpenStreetMap/Overpass) → Höhe ---------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+const dist=(a,b)=>{const R=6371e3,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r,x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const DIF={novice:['#2e9e4f','sehr leicht'],easy:['#1d5fbf','leicht'],intermediate:['#d7192d','mittel'],advanced:['#111','schwer'],expert:['#111','sehr schwer'],freeride:['#a35a00','Skiroute']};
+let QS={place:null,pistes:[],filter:[]};
+const qmsg=t=>$('qmsg').textContent=t;
+async function geocode(q){const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=6&accept-language=de`);if(!r.ok)throw new Error('Ortssuche HTTP '+r.status);return r.json()}
+async function search(text){
+ text=text.trim();if(!text)return;$('qs').disabled=true;$('qpanel').hidden=true;$('qplaces').innerHTML='';
+ try{
+  const words=text.split(/\s+/);QS.text=text;qmsg('Suche „'+text+'“ (OpenSkiMap + Ortssuche) …');
+  // beide Quellen parallel: OpenSkiMap (Skigebiete, Lifte, Pisten weltweit) und Nominatim (Orte)
+  const nomP=(async()=>{try{for(let k=words.length;k>=1;k--){const r=await geocode(words.slice(0,k).join(' '));if(r.length)return{res:r,rest:words.slice(k)}}}catch(e){}return{res:[],rest:[]}})();
+  const [osk,nom]=await Promise.all([oskSearch(text).catch(()=>[]),nomP]);
+  const restOf=name=>words.filter(w=>!norm(name).includes(norm(w))).map(norm).filter(w=>w.length>=3);
+  const places=[];
+  for(const x of osk){const p=x.properties;if(!['run','lift','skiArea'].includes(p.type)||(p.type==='run'&&!isRun(x)))continue;
+   const areaFull=p.type==='skiArea'?p.name:oskArea(p);if(!areaFull)continue;const area=areaFull.split(',').pop().trim();if(places.some(q=>q.n===area))continue;
+   const g=x.geometry,c=g.type==='Polygon'?g.coordinates[0]:g.type==='MultiPolygon'?g.coordinates[0][0]:oskLines(g).flat();if(!c.length)continue;
+   const feat=p.type!=='skiArea';
+   places.push({n:area,feat,fname:feat?norm(p.name||''):'',kind:p.type==='lift'?'Lift: '+p.name:p.type==='run'?'Piste: '+p.name:'',full:[feat?p.name:null,areaFull,'Skigebiet (OpenSkiMap)'].filter(Boolean).join(', '),
+    lat:c.reduce((s,q)=>s+q[1],0)/c.length,lon:c.reduce((s,q)=>s+q[0],0)/c.length,rest:restOf(area),osk:1})}
+  for(const x of nom.res){const name=x.name||x.display_name.split(',')[0],parts=x.display_name.split(',').map(s=>s.trim());
+   if(/^(shop|amenity|office|craft|building)$/.test(x.category))continue; // Geschäfte, Häuser … sind keine Skiorte
+   const feat=!['place','boundary','natural'].includes(x.category); // Lift, Piste, Skigebiet …
+   const area=feat?(words.filter(w=>!norm(name).includes(norm(w))).join(' ')||parts.find((s,i)=>i>0&&!/stra(ss|ß)e|weg|katastral|gemeinde|bezirk|expositur|\d/i.test(s))||name):name;
+   const n=feat&&x.category==='aerialway'?area:name;if(places.some(q=>dist(q,{lat:+x.lat,lon:+x.lon})<3000))continue;
+   places.push({n,feat,fname:feat?norm(name):'',kind:x.category==='aerialway'?'Lift: '+name:feat?name:'',full:x.display_name,lat:+x.lat,lon:+x.lon,rest:nom.rest.map(norm).filter(w=>w.length>=3)})}
+  if(!places.length){qmsg('Nichts gefunden. Anders schreiben (z. B. Skigebiet + Pistenname) oder über „Piste anlegen“ von Hand eintragen.');return}
+  // Reihenfolge: wie viele Suchwörter passen zu Gebiet/Lift/Piste – bei Gleichstand OpenSkiMap zuerst (ist auf Skigebiete spezialisiert)
+  const ws=words.map(norm).filter(w=>w.length>=3);const sc=p=>ws.filter(w=>norm(p.n+' '+p.kind+' '+p.full).includes(w)).length;
+  places.forEach((p,k)=>p.k=k);places.sort((x,y)=>(sc(y)-sc(x))||((y.osk||0)-(x.osk||0))||(x.k-y.k));
+  // alle Suchwörter (ohne Lift-Nummern wie „I“, „II“) dienen als Pistenfilter, die nach dem Ort übrigen zählen doppelt
+  QS.words=words.map(norm).filter(w=>w.length>=3&&!/^[ivx]+$/.test(w));
+  $('qplaces').innerHTML=places.slice(0,8).map((p,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===0}" title="${esc(p.full)}">${esc(p.kind?p.n+' · '+p.kind:p.n)} <small class="small">${esc(p.full.split(',').slice(1,4).join(',').trim())}</small></button>`).join('');
+  $('qplaces').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('qplaces').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadPistes(places[b.dataset.k])}));
+  await loadPistes(places[0]);
+ }catch(e){qmsg('Suche nicht möglich ('+e.message+'). Internetverbindung prüfen; in der Artifact-Ansicht sind solche Abrufe gesperrt.')}
+ finally{$('qs').disabled=false}
+}
+// OpenSkiMap: Pisten mit Höhe (3D-Linien), schnell und meist erreichbar · Overpass (OpenStreetMap) ergänzt die vollständige Gebietsliste im Hintergrund
+async function oskSearch(q){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(`https://api.openskimap.org/search?query=${encodeURIComponent(q)}&lang=de`,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+const oskArea=p=>(p.skiAreas||[]).map(x=>x.properties?.name).filter(Boolean).slice(-1)[0]||'';
+const oskLines=g=>!g?[]:g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+const isRun=x=>x?.properties?.type==='run'&&(x.properties.uses||['downhill']).includes('downhill')&&!/loipe|wanderweg|winterwander|rodel/i.test(x.properties.name||'');
+function addRun(by,x,place){const p=x.properties,n=(p.name||(p.ref?'Piste '+p.ref:'')).split(',')[0].trim();if(!n)return;
+ const lines=oskLines(x.geometry).map(c=>c.map(([lon,lat,z])=>({lat,lon,z:z??null}))).filter(g=>g.length>=2);if(!lines.length)return;
+ if(place&&Math.min(...lines.flat().map(q=>dist(q,place)))>15000)return; // nur Pisten im Umkreis von 15 km
+ const o=by[n]||(by[n]={n,lines:[],len:0,dif:{},race:false,ids:new Set(),src:'OpenSkiMap',area:oskArea(p)});if(o.ids.has(p.id))return;o.ids.add(p.id);
+ for(const g of lines){o.lines.push(g);for(let i=1;i<g.length;i++)o.len+=dist(g[i-1],g[i])}
+ if(p.difficulty)o.dif[p.difficulty]=(o.dif[p.difficulty]||0)+1;if(/renn|race|fis|weltcup|world ?cup|wm[- ]|olymp|training/i.test(n+' '+(p.description||'')))o.race=true}
+async function oskPistes(place){
+ const qs=[...new Set([QS.text,QS.rest.join(' '),place.kind?.replace(/^Lift: /,'')].filter(q=>q&&q.length>=3))];
+ const first=(await Promise.all(qs.map(q=>oskSearch(q).catch(()=>[])))).flat().filter(isRun);
+ const by={};first.forEach(x=>addRun(by,x,place));
+ // je gefundener Piste alle Teilstücke nachladen (die Suche liefert max. 10 Treffer)
+ const names=Object.keys(by).slice(0,6);
+ (await Promise.all(names.flatMap(n=>[n,n+' '+(by[n].area||'').split(',').pop().trim()]).map(q=>oskSearch(q).catch(()=>[])))).flat().filter(isRun).forEach(x=>{if(by[(x.properties.name||'').split(',')[0].trim()])addRun(by,x,place)});
+ return Object.values(by)}
+async function overpassPistes(place,quiet){
+ const Q=`[out:json][timeout:25];(way["piste:type"="downhill"](around:10000,${place.lat},${place.lon});relation["piste:type"="downhill"](around:10000,${place.lat},${place.lon}););out tags geom;`;
+ const EPS=[['overpass-api.de','https://overpass-api.de/api/interpreter'],['maps.mail.ru','https://maps.mail.ru/osm/tools/overpass/api/interpreter'],['private.coffee','https://overpass.private.coffee/api/interpreter']];
+ let j,errs=[];
+ for(const [nm,u] of EPS){if(!quiet)qmsg(`Lade Pisten um ${place.n} aus OpenStreetMap (${nm}) …`);const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+  try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:Q}),signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();j=JSON.parse(t);if(!Array.isArray(j.elements))throw new Error('keine Daten');break}
+  catch(e){errs.push(nm+': '+(e.name==='AbortError'?'Zeitüberschreitung':e.message));j=null}finally{clearTimeout(tm)}}
+ if(!j)throw new Error(errs.join(' · '));
+ const by={};
+ for(const x of j.elements){const t=x.tags||{};const n=t.name||(t['piste:name'])||(t.ref?'Piste '+t.ref:'');if(!n)continue;
+  const lines=x.type==='way'?[x.geometry]:(x.members||[]).filter(m=>m.geometry).map(m=>m.geometry);
+  const o=by[n]||(by[n]={n,lines:[],len:0,dif:{},race:false,src:'OSM'});
+  for(const g of lines){if(!g||g.length<2)continue;o.lines.push(g);for(let i=1;i<g.length;i++)o.len+=dist(g[i-1],g[i])}
+  if(t['piste:difficulty'])o.dif[t['piste:difficulty']]=(o.dif[t['piste:difficulty']]||0)+1;
+  if(/renn|race|fis|weltcup|world ?cup|wm[- ]|olymp|training/i.test(n+' '+(t.description||'')))o.race=true;
+ }
+ return Object.values(by).filter(p=>p.lines.length)}
+function showPistes(arr,place,auto){
+ QS.pistes=arr.map(p=>{
+  const nn=norm(p.n),near=Math.min(...p.lines.flat().map(q=>dist(q,place)));
+  // Treffer: Wörter nach dem Ort bzw. aus dem Namen des gefundenen Lifts zählen doppelt, alle anderen einfach
+  const m=QS.words.reduce((s,w)=>s+(nn.includes(w)?(QS.rest.includes(w)||(place.fname&&place.fname.includes(w))?2:1):0),0);
+  return{...p,m,near,d:Object.entries(p.dif).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}});
+ // Sortierung: Namenstreffer → (bei Lift/Skigebiet als Fundort) Nähe → Rennstrecke → Länge
+ QS.pistes.sort((a,b)=>(b.m-a.m)||(place.feat?a.near-b.near:0)||(b.race-a.race)||(b.len-a.len));
+ $('qpanel').hidden=false;drawPistes();
+ const top=QS.pistes[0],m=QS.pistes.filter(p=>p.m>0);
+ qmsg(QS.pistes.length?`${QS.pistes.length} Pisten um ${place.n}${m.length?` · ${m.length} passend zur Suche, beste oben`:place.feat?' · nächstgelegene oben':''}. Piste wählen – Höhen werden berechnet und gespeichert.`:`Keine benannten Pisten um ${place.n} gefunden. Über „Piste anlegen“ von Hand eintragen.`);
+ const key=p=>[...QS.rest,...(place.fname?place.fname.split(/[^a-z0-9]+/).filter(w=>w.length>=4):[])].some(w=>norm(p.n).includes(w));
+ if(auto&&top&&top.m>0&&key(top)&&(QS.pistes[1]?.m??0)<top.m)pickPiste(top);
+}
+async function loadPistes(place){
+ QS.place=place;$('qpanel').hidden=true;$('qfilter').value='';const tok=QS.tok=Symbol();QS.rest=place.rest||[];QS.filter=QS.rest;
+ qmsg(`Suche Pisten um ${place.n} (OpenSkiMap) …`);
+ let osk=[];try{osk=await oskPistes(place)}catch(e){}
+ if(tok!==QS.tok)return;
+ const merge=(a,b)=>{const have=new Set(a.map(p=>p.n));return a.concat(b.filter(p=>!have.has(p.n)))};
+ if(osk.length){
+  showPistes(osk,place,true);
+  // vollständige Gebietsliste aus OpenStreetMap im Hintergrund ergänzen – scheitert das, bleibt die OpenSkiMap-Liste
+  overpassPistes(place,true).then(op=>{if(tok!==QS.tok)return;const keep=$('qfilter').value;QS.pistes=[];showPistes(merge(osk,op),place,false);$('qfilter').value=keep;drawPistes()}).catch(()=>{});
+  return}
+ try{showPistes(await overpassPistes(place,false),place,true)}
+ catch(e){if(tok===QS.tok){QS.pistes=[];$('qpanel').hidden=true;$('qpistes').innerHTML=''}if(tok===QS.tok)qmsg(`Die vollständige Pistenliste von „${place.n}“ kommt aus OpenStreetMap, und das ist gerade überlastet (${e.message}). Gib den Pistennamen mit ein, z. B. „${place.n} Weltcup“ oder „${place.n} Slalom“ – Pisten mit Namen findet die App über OpenSkiMap auch dann. Oder in ein paar Minuten nochmal versuchen.`)}
+}
+function drawPistes(){
+ const f=norm($('qfilter').value).split(/\s+/).filter(Boolean);
+ const list=QS.pistes.filter(p=>f.every(w=>norm(p.n).includes(w)));
+ $('qcount').textContent=`${list.length} von ${QS.pistes.length}`;
+ $('qpistes').innerHTML=list.slice(0,80).map(p=>{const d=DIF[p.d];return `<li><button type="button" data-n="${esc(p.n)}"><span>${d?`<span class="dif" style="background:${d[0]}" title="${d[1]}"></span>`:''}${esc(p.n)}${p.race?' <span class="tag red">Rennstrecke</span>':''}</span><small>${p.len>=1000?f1(p.len/1000)+' km':Math.round(p.len)+' m'}</small></button></li>`}).join('')||'<li class="small">Keine Piste passt zum Filter.</li>';
+ $('qpistes').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>pickPiste(QS.pistes.find(p=>p.n===b.dataset.n))));
+}
+async function pickPiste(p){
+ if(!p)return;qmsg(`Berechne Höhen für „${p.n}“ …`);
+ // Punkte entlang der Linien verdichten (alle ~40 m), dann max. 100 gleichmäßig auswählen
+ const pts=[];for(const g of p.lines)for(let i=0;i<g.length;i++){pts.push(g[i]);if(i<g.length-1){const d=dist(g[i],g[i+1]),n=Math.floor(d/40);for(let k=1;k<n;k++)pts.push({lat:g[i].lat+(g[i+1].lat-g[i].lat)*k/n,lon:g[i].lon+(g[i+1].lon-g[i].lon)*k/n,z:g[i].z!=null&&g[i+1].z!=null?g[i].z+(g[i+1].z-g[i].z)*k/n:null})}}
+ const step=pts.length/Math.min(100,pts.length),s=[];for(let k=0;k<Math.min(100,pts.length);k++)s.push(pts[Math.floor(k*step)]);
+ if(!s.includes(pts.at(-1)))s[s.length-1]=pts.at(-1);
+ let e;if(s.every(x=>x.z!=null))e=s.map(x=>x.z);else try{const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${s.map(x=>x.lat.toFixed(5)).join(',')}&longitude=${s.map(x=>x.lon.toFixed(5)).join(',')}`);if(!r.ok)throw new Error('HTTP '+r.status);e=(await r.json()).elevation}
+ catch(err){qmsg('Höhe konnte nicht ermittelt werden ('+err.message+').');return}
+ let iMax=0,iMin=0;e.forEach((v,k)=>{if(v>e[iMax])iMax=k;if(v<e[iMin])iMin=k});
+ const top=s[iMax],bot=s[iMin];
+ // Pistenlinie für die Karte mitspeichern (vereinfacht, max. ca. 300 Punkte)
+ const tot=p.lines.reduce((s,g)=>s+g.length,0),every=Math.max(1,Math.ceil(tot/300)),r5=x=>+x.toFixed(5);
+ const geo=p.lines.map(g=>g.filter((q,i)=>i%every===0||i===g.length-1).map(q=>[r5(q.lat),r5(q.lon)]));
+ const v={id:'o'+Date.now(),n:`${QS.place.n} – ${p.n}`,lat:+((top.lat+bot.lat)/2).toFixed(4),lon:+((top.lon+bot.lon)/2).toFixed(4),hs:Math.round(e[iMax]),hz:Math.round(e[iMin]),inj:$('inj').checked,src:p.src||'OSM',len:Math.round(p.len),
+  geo,top:[r5(top.lat),r5(top.lon)],bot:[r5(bot.lat),r5(bot.lon)],area:QS.place.n};
+ // Primary Effect Zone aus dem Höhenprofil (3D-Linien von OpenSkiMap)
+ if(p.lines.every(g=>g.every(q=>q.z!=null)))v.pez=flattest(p.lines,v.hs,v.hz);
+ const old=own.findIndex(x=>x.n===v.n);if(old>=0){delete PZO[own[old].id];v.id=own[old].id;v.inj=own[old].inj;own.splice(old,1)}
+ own.unshift(v);try{localStorage.setItem('rw-pisten',JSON.stringify(own))}catch(err){}
+ fillVenues();$('venue').value=v.id;applyVenue();WX=null;render();
+ qmsg(`„${v.n}“ gespeichert unter „Eigene Pisten“: oben ${v.hs} m, unten ${v.hz} m (${p.src==='OpenSkiMap'?'OpenSkiMap':'Höhenmodell'}, ca. ±20 m; Kartenlinie ≠ Rennkurs). Start- und Zielhöhe mit der Ausschreibung abgleichen, dann „Wetter laden“.`);
+}
+
+/* ---------- Karte: Pistenlinie (Leaflet, Esri-Satellit/Topo, OpenSnowMap) und Google Maps ---------- */
+let MAP=null,LAY=null,mapKey='',mode='line';
+function initMap(){
+ if(MAP||!window.L)return!!MAP;
+ MAP=L.map('map',{scrollWheelZoom:false,attributionControl:true});
+ const esri='https://server.arcgisonline.com/ArcGIS/rest/services/';
+ const sat=L.tileLayer(esri+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bilder © Esri, Maxar, Earthstar'});
+ const topo=L.tileLayer(esri+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'});
+ const pist=L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png',{maxZoom:18,attribution:'Pisten © OpenSnowMap, OSM'});
+ sat.addTo(MAP);pist.addTo(MAP);
+ L.control.layers({'Satellit':sat,'Topografisch':topo},{'Alle Pisten (OpenSnowMap)':pist},{collapsed:true}).addTo(MAP);
+ L.control.scale({imperial:false}).addTo(MAP);
+ LAY=L.layerGroup().addTo(MAP);return true;
+}
+function drawMap(force){
+ const v=venue(),key=v.id+'|'+(v.geo?v.geo.length:0)+'|'+mode+'|'+(v.pez||PEZ[v.id]||'')+'|'+num('hp');if(!force&&key===mapKey)return;mapKey=key;
+ const g=v.top||[v.lat,v.lon];
+ $('glink').href=`https://www.google.com/maps/search/?api=1&query=${g[0]},${g[1]}`;
+ $('map').hidden=mode!=='line';$('gmap').hidden=mode!=='google';
+ if(mode==='google'){const src=`https://maps.google.com/maps?q=${g[0]},${g[1]}&t=k&z=15&output=embed`;if($('gmap').src!==src)$('gmap').src=src;
+  $('mapnote').textContent='Google-Satellitenansicht, Markierung am '+(v.top?'Start (höchster Punkt der Piste)':'Pistenort')+'. Die Pistenlinie zeigt nur die Pistenkarte.';return}
+ if(!initMap()){$('mapnote').textContent='Karte nicht verfügbar (keine Internetverbindung zur Kartenbibliothek). „Google Maps“ oder den Link verwenden.';return}
+ setTimeout(()=>MAP.invalidateSize(),0);LAY.clearLayers();
+ {const z=pezAuto(v).a;if(z&&PZO[v.id]==null)L.circleMarker([z[2],z[3]],{radius:8,color:'#fff',weight:2,fillColor:'#dc9a00',fillOpacity:1}).bindTooltip(`Primary Effect Zone ca. ${z[0]} m`,{permanent:true,direction:'left',className:'lbl'}).addTo(LAY)}
+ if(v.geo&&v.geo.length){
+  v.geo.forEach(l=>L.polyline(l,{color:'#fff',weight:8,opacity:.85}).addTo(LAY));
+  const pl=v.geo.map(l=>L.polyline(l,{color:'#d7192d',weight:4}).addTo(LAY));
+  if(v.top)L.circleMarker(v.top,{radius:8,color:'#fff',weight:2,fillColor:'#d7192d',fillOpacity:1}).bindTooltip(`Start ca. ${v.hs} m`,{permanent:true,direction:'right',className:'lbl'}).addTo(LAY);
+  if(v.bot)L.circleMarker(v.bot,{radius:8,color:'#fff',weight:2,fillColor:'#1d5fbf',fillOpacity:1}).bindTooltip(`Ziel ca. ${v.hz} m`,{permanent:true,direction:'right',className:'lbl'}).addTo(LAY);
+  MAP.fitBounds(L.featureGroup(pl).getBounds(),{padding:[30,30],maxZoom:16});
+  $('mapnote').textContent=`${v.n} · ${v.len?(v.len>=1000?f1(v.len/1000)+' km':v.len+' m')+' Pistenlänge laut OpenStreetMap · ':''}Höhendifferenz ${(v.hs??0)-(v.hz??0)} m. Rot = gewählte Piste, rot/blau = höchster/tiefster Punkt.`;
+ }else{
+  L.circleMarker([v.lat,v.lon],{radius:8,color:'#fff',weight:2,fillColor:'#d7192d',fillOpacity:1}).bindTooltip(v.n,{permanent:true,direction:'right',className:'lbl'}).addTo(LAY);
+  MAP.setView([v.lat,v.lon],13);
+  $('mapnote').textContent='Für diese Piste ist keine Linie gespeichert (Vorlage, von Hand angelegt oder ältere Suche). Über die Suche neu auswählen, dann erscheint die Linie.';
+ }
+}
+document.querySelectorAll('#mtabs button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('#mtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap(true)}));
+
+/* ---------- Offizieller Pistenplan: Bild je Skigebiet, Strecke je Piste markiert ---------- */
+// mitgelieferter Plan (vom Nutzer geschickt): 4-Berge-Ski Schladming-Dachstein, 2000 × 1188 px
+const BUILTIN_PLAN_DATA=/*PLANDATA*/"";
+const BUILTIN={id:'b-4bergeski',name:'4-Berge-Ski Schladming (Ski amade)',src:BUILTIN_PLAN_DATA,
+ areas:/reiteralm|planai|hochwurzen|hauser ?kaibling|schladming|rohrmoos|gasselh|fageralm|galsterberg|pichl|gleiming|preunegg|forstau|muldenlift/i,
+ // vormarkierte Strecken (Bildpunkte im 2000×1188-Plan)
+ marks:[{re:/muldenlift/i,px:[[1735,451],[1747,451],[1750,455],[1764,458],[1766,465],[1770,475],[1771,483],[1777,492],[1778,499],[1772,515],[1760,525],[1747,532]]}]};
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let plans=ls('rw-plans',[]);          // [{id,name}] hochgeladene Pläne (Bilder in IndexedDB)
+let areaPlan=ls('rw-areaplan',{});    // Gebiet → Plan-ID
+let marks=ls('rw-marks',{});          // Piste (venue id) → {plan, pts:[[x,y] 0..1]}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('rennwachs',1);r.onupgradeneeded=()=>r.result.createObjectStore('plans');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbDo=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('plans',mode),q=fn(t.objectStore('plans'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const areaOf=v=>(v.area||v.n.split(' – ')[0]).trim();
+// Wörter eines Dateinamens, die ein Skigebiet bezeichnen (Füllwörter und Jahreszahlen zählen nicht)
+const STOP=new Set(['pistenplan','pistenpanorama','panorama','skigebiet','skiregion','region','winter','sommer','piste','pisten','plan','karte','map','trail','neu','new','final','groß','gross','klein','web','print']);
+const planWords=s=>norm(s).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w)&&!/^\d+$/.test(w));
+function autoPlan(v){const t=' '+norm(v.n+' '+areaOf(v))+' ';let best='',bs=0;
+ for(const p of plans){const ws=planWords(p.name);const s=ws.filter(w=>t.includes(w)).length;if(s>bs){bs=s;best=p.id}}return best}
+function planIdFor(v){const a=areaOf(v);if(marks[v.id]?.plan)return marks[v.id].plan;if(areaPlan[a]!==undefined&&(areaPlan[a]===''||areaPlan[a]===BUILTIN.id||plans.some(p=>p.id===areaPlan[a])))return areaPlan[a];
+ const auto=autoPlan(v);if(auto)return auto;if(BUILTIN.src&&BUILTIN.areas.test(v.n))return BUILTIN.id;return''}
+const PV={img:null,plan:'',w:0,h:0,s:1,x:0,y:0,pts:[],marking:false,draft:[],key:''};
+const imgCache={};
+async function loadPlanImg(id){
+ if(imgCache[id])return imgCache[id];
+ let src=id===BUILTIN.id?BUILTIN.src:null;
+ if(!src){const b=await idbDo('readonly',s=>s.get(id)).catch(()=>null);if(!b)return null;src=URL.createObjectURL(b)}
+ const im=new Image();im.src=src;await im.decode();return imgCache[id]=im;
+}
+function coursePts(v,planId){
+ const m=marks[v.id];if(m&&m.plan===planId&&m.pts?.length)return m.pts;
+ if(planId===BUILTIN.id){const b=BUILTIN.marks.find(x=>x.re.test(v.n));if(b)return b.px.map(([x,y])=>[x/2000,y/1188])}
+ return[];
+}
+function fillPlanSel(v){
+ const cur=planIdFor(v);
+ $('psel').innerHTML='<option value="">– kein Plan –</option>'+(BUILTIN.src?`<option value="${BUILTIN.id}">${esc(BUILTIN.name)} (mitgeliefert)</option>`:'')+plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.src==='ordner'?' (Ordner)':''}</option>`).join('');
+ $('psel').value=cur;
+}
+const cv=()=>$('pcv');
+function sizeCanvas(){const c=cv(),r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return{cw:r.width,ch:r.height,d}}
+function drawPV(){
+ const c=cv(),{cw,ch,d}=sizeCanvas(),g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,cw,ch);
+ if(!PV.img)return;
+ g.imageSmoothingQuality='high';g.drawImage(PV.img,-PV.x*PV.s,-PV.y*PV.s,PV.w*PV.s,PV.h*PV.s);
+ const P2=p=>[(p[0]*PV.w-PV.x)*PV.s,(p[1]*PV.h-PV.y)*PV.s];
+ const line=(pts,col,wd)=>{if(pts.length<2)return;g.beginPath();pts.map(P2).forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=col;g.lineWidth=wd;g.lineJoin=g.lineCap='round';g.stroke()};
+ const pts=PV.marking?PV.draft:PV.pts;
+ if(!PV.marking&&pts.length){g.fillStyle='rgba(255,255,255,.0)'}
+ line(pts,'rgba(255,255,255,.9)',9);line(pts,'#d7192d',4.5);
+ const dot=(p,fill,txt)=>{const [x,y]=P2(p);g.beginPath();g.arc(x,y,8,0,7);g.fillStyle=fill;g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke();
+  if(txt){g.font='600 14px Barlow,sans-serif';const tw=g.measureText(txt).width;g.fillStyle='#fff';g.fillRect(x+12,y-11,tw+10,22);g.fillStyle='#0e1a24';g.fillText(txt,x+17,y+5)}};
+ if(PV.marking)pts.forEach((p,k)=>dot(p,k===0?'#d7192d':'#ff8a95',k===0?'Start':''));
+ else if(pts.length){const v=venue();dot(pts[0],'#d7192d',`Start${v.hs?' ca. '+v.hs+' m':''}`);dot(pts.at(-1),'#1d5fbf',`Ziel${v.hz?' ca. '+v.hz+' m':''}`)}
+}
+function clampPV(){const {cw,ch}=sizeCanvas();const vw=cw/PV.s,vh=ch/PV.s;
+ PV.x=vw>=PV.w?(PV.w-vw)/2:Math.max(0,Math.min(PV.w-vw,PV.x));PV.y=vh>=PV.h?(PV.h-vh)/2:Math.max(0,Math.min(PV.h-vh,PV.y))}
+function fitAll(){if(!PV.img)return;const {cw,ch}=sizeCanvas();PV.s=Math.min(cw/PV.w,ch/PV.h);PV.x=0;PV.y=0;clampPV();drawPV()}
+function fitCourse(){
+ if(!PV.img)return;if(!PV.pts.length)return fitAll();const {cw,ch}=sizeCanvas();
+ const xs=PV.pts.map(p=>p[0]*PV.w),ys=PV.pts.map(p=>p[1]*PV.h);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ // Ausschnitt: Strecke plus Umgebung, mind. 10 % der Planbreite – bei großen Gebieten entsprechend stark gezoomt
+ let bw=Math.max(x1-x0,PV.w*.10)*1.7,bh=Math.max(y1-y0,PV.w*.10*ch/cw)*1.5;const cx=(x0+x1)/2,cy=(y0+y1)/2;
+ PV.s=Math.min(cw/bw,ch/bh,(devicePixelRatio||1)*3);PV.x=cx-cw/PV.s/2;PV.y=cy-ch/PV.s/2;clampPV();drawPV();
+}
+function zoomAt(f,sx,sy){const {cw,ch}=sizeCanvas();sx??=cw/2;sy??=ch/2;const ix=PV.x+sx/PV.s,iy=PV.y+sy/PV.s;
+ const min=Math.min(cw/PV.w,ch/PV.h);PV.s=Math.max(min,Math.min(8,PV.s*f));PV.x=ix-sx/PV.s;PV.y=iy-sy/PV.s;clampPV();drawPV()}
+async function drawPlan(force){
+ const v=venue(),pid=planIdFor(v),key=v.id+'|'+pid+'|'+JSON.stringify(marks[v.id]||'');
+ if(!force&&key===PV.key)return;PV.key=key;fillPlanSel(v);
+ if(!pid){PV.img=null;PV.pts=[];drawPV();$('pempty').hidden=false;
+  $('pempty').textContent=plans.length?`Im Ordner ist kein Plan, dessen Dateiname zu „${areaOf(v)}“ passt (${plans.length} Pläne eingelesen). Plan unten aus der Liste wählen oder eine Datei mit dem Gebietsnamen in den Ordner legen und neu einlesen.`:`Für „${areaOf(v)}“ ist noch kein Pistenplan hinterlegt. „Pistenpläne einlesen“ tippen und den Ordner „Pistenplane“ wählen – die Pläne werden nach Dateiname den Gebieten zugeordnet.`;
+  $('pnote').textContent='';['pzc','pza','pzi','pzo','pmk'].forEach(i=>$(i).disabled=true);return}
+ const im=await loadPlanImg(pid).catch(()=>null);
+ if(!im){$('pempty').hidden=false;$('pempty').textContent='Plan konnte nicht geladen werden – bitte erneut hochladen.';return}
+ if(planIdFor(venue())!==pid)return;
+ Object.assign(PV,{img:im,plan:pid,w:im.naturalWidth,h:im.naturalHeight,pts:coursePts(v,pid)});
+ $('pempty').hidden=true;['pzc','pza','pzi','pzo','pmk'].forEach(i=>$(i).disabled=false);
+ fitCourse();
+ const nm=pid===BUILTIN.id?BUILTIN.name:(plans.find(p=>p.id===pid)?.name||'');
+ $('pnote').textContent=PV.pts.length?`${v.n} im Plan „${nm}“ markiert${!marks[v.id]&&pid===BUILTIN.id?' (vormarkiert)':''}. Rot = Strecke, rot/blau = Start/Ziel. Ziehen verschiebt, Mausrad oder +/− zoomt.`
+  :`Plan „${nm}“ geladen – die Strecke „${v.n}“ ist noch nicht markiert. „Strecke markieren“ tippen und die Piste vom Start bis ins Ziel antippen.`;
+}
+function setMarking(on){PV.marking=on;PV.draft=on?[]:PV.draft;$('pmbar').hidden=!on;cv().classList.toggle('mark',on);$('pmn').textContent='';drawPV()}
+// Bedienung: ziehen = verschieben, kurzer Tipp im Markiermodus = Punkt
+{let down=null,moved=0;const c=cv();
+ c.addEventListener('pointerdown',e=>{if(!PV.img)return;c.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,px:PV.x,py:PV.y};moved=0});
+ c.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>4){PV.x=down.px-dx/PV.s;PV.y=down.py-dy/PV.s;clampPV();drawPV()}});
+ c.addEventListener('pointerup',e=>{if(!down)return;const was=down;down=null;if(moved>4||!PV.marking)return;const r=c.getBoundingClientRect();
+  const nx=(PV.x+(e.clientX-r.left)/PV.s)/PV.w,ny=(PV.y+(e.clientY-r.top)/PV.s)/PV.h;if(nx<0||ny<0||nx>1||ny>1)return;PV.draft.push([+nx.toFixed(5),+ny.toFixed(5)]);$('pmn').textContent=PV.draft.length+' Punkte';drawPV()});
+ c.addEventListener('wheel',e=>{if(!PV.img)return;e.preventDefault();const r=c.getBoundingClientRect();zoomAt(e.deltaY<0?1.25:0.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+}
+$('pzc').addEventListener('click',fitCourse);$('pza').addEventListener('click',fitAll);
+$('pzi').addEventListener('click',()=>zoomAt(1.4));$('pzo').addEventListener('click',()=>zoomAt(1/1.4));
+$('pmk').addEventListener('click',()=>setMarking(true));
+$('pmu').addEventListener('click',()=>{PV.draft.pop();$('pmn').textContent=PV.draft.length+' Punkte';drawPV()});
+$('pmx').addEventListener('click',()=>setMarking(false));
+$('pmd').addEventListener('click',()=>{if(PV.draft.length<2){$('pmn').textContent='Mindestens Start und Ziel antippen.';return}
+ const v=venue();marks[v.id]={plan:PV.plan,pts:PV.draft};lsSet('rw-marks',marks);areaPlan[areaOf(v)]=PV.plan;lsSet('rw-areaplan',areaPlan);setMarking(false);drawPlan(true)});
+$('psel').addEventListener('change',()=>{const v=venue();areaPlan[areaOf(v)]=$('psel').value;if(marks[v.id]&&marks[v.id].plan!==$('psel').value)delete marks[v.id];lsSet('rw-areaplan',areaPlan);lsSet('rw-marks',marks);drawPlan(true)});
+async function storePlanImage(file,id){const bm=await createImageBitmap(file),k=Math.min(1,3200/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));await idbDo('readwrite',s=>s.put(blob,id));delete imgCache[id]}
+$('pdir').addEventListener('change',async()=>{
+ const files=[...$('pdir').files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));$('pdir').value='';
+ if(!files.length){$('pnote').textContent='Im gewählten Ordner sind keine Bilder (JPG, PNG, WebP).';return}
+ let ok=0,neu=0,err=[];
+ for(const f of files){$('pnote').textContent=`Lese Pläne ein … ${ok+err.length+1} von ${files.length}: ${f.name}`;
+  const name=f.name.replace(/\.[^.]+$/,''),id='f:'+norm(name);  // gleiche Datei → gleiche ID, Markierungen bleiben erhalten
+  try{await storePlanImage(f,id);if(!plans.some(p=>p.id===id)){plans.push({id,name,src:'ordner'});neu++}ok++}catch(e){err.push(f.name)}}
+ plans.sort((a,b)=>a.name.localeCompare(b.name,'de'));lsSet('rw-plans',plans);
+ await drawPlan(true);
+ $('pnote').textContent=`${ok} Pläne aus dem Ordner eingelesen (${neu} neu)${err.length?', nicht lesbar: '+err.join(', '):''}. Zuordnung nach Dateiname – z. B. „Reiteralm Planai Hochwurzen.jpg“ passt zu allen drei Gebieten. `+$('pnote').textContent;
+});
+$('pfile').addEventListener('change',async()=>{const f=$('pfile').files[0];$('pfile').value='';if(!f)return;const v=venue();$('pnote').textContent='Plan wird gespeichert …';
+ try{const id='p'+Date.now();await storePlanImage(f,id);
+  plans.push({id,name:areaOf(v)+' – '+f.name.replace(/\.[^.]+$/,'')});lsSet('rw-plans',plans);areaPlan[areaOf(v)]=id;lsSet('rw-areaplan',areaPlan);
+  await drawPlan(true);if(!PV.pts.length){fitAll();setMarking(true)}}
+ catch(e){$('pnote').textContent='Plan konnte nicht gespeichert werden ('+e.message+').'}});
+addEventListener('resize',()=>{if(PV.img){clampPV();drawPV()}});
+
+/* ---------- Ereignisse ---------- */
+$('qf').addEventListener('submit',e=>{e.preventDefault();search($('q').value)});
+$('qfilter').addEventListener('input',drawPistes);
+// Änderungen an Höhe/Beschneiung einer eigenen Piste mitspeichern
+['hs','hz','inj'].forEach(i=>$(i).addEventListener('change',()=>{const v=venue();if(!own.includes(v))return;v.hs=num('hs')??v.hs;v.hz=num('hz')??v.hz;v.inj=$('inj').checked;try{localStorage.setItem('rw-pisten',JSON.stringify(own))}catch(e){}}));
+document.querySelectorAll('#disc button').forEach(b=>b.addEventListener('click',()=>{setDisc(b.dataset.d);render()}));
+$('venue').addEventListener('change',()=>{applyVenue();WX=null;render();hallClimate(venue())});
+const catOf=r=>{const m=r.lab.match(/\b([A-D](?:\/[A-D])*)$/);return m?m[1].split('/'):null};
+const myCat=()=>$('rcat').value;
+const raceVisible=r=>{const c=catOf(r),k=myCat();return !k||!c||c.includes(k)};
+function fillRaces(){const RS=RACES.filter(raceVisible),today=ymd(new Date()),evs=[...new Set([...RS].sort((a,b)=>a.d.localeCompare(b.d)).map(r=>r.ev))];const DS={SL:'SL',RS:'RS',SG:'SG',AF:'Abfahrt'};
+ $('rsel').innerHTML='<option value="">– Rennen wählen (füllt Datum, Disziplin, Startzeiten und Piste) –</option>'+evs.map(ev=>{const rs=RACES.map((r,k)=>({...r,k})).filter(r=>r.ev===ev&&raceVisible(r));
+  return `<optgroup label="${esc(ev)}${rs.every(r=>r.d<today)?' (vorbei)':''}">`+rs.map(r=>`<option value="${r.k}">${r.d.split('-').reverse().join('.')} · ${esc(r.lab)}${r.t1?' · '+r.t1:''}${r.t2?' / '+r.t2:''}</option>`).join('')+'</optgroup>'}).join('')}
+$('rsel').addEventListener('change',()=>{const r=RACES[$('rsel').value];if(!r){$('rnote').textContent='';return}const tr=/^training/i.test(r.lab);
+ $('race').value=r.ev+' – '+r.lab;$('date').value=r.d;$('time').value=r.t1||'10:00';$('time2').value=r.t2||'';$('bib').value='';
+ setDisc(r.disc);$('venue').value=r.v;applyVenue();WX=null;hallClimate(venue());
+ const miss=[!r.t1&&'Startzeit Lauf 1 steht nicht in der Ausschreibung – 10:00 eingesetzt, bitte anpassen',(r.disc==='SL'||r.disc==='RS')&&!r.t2&&!(/1 Lauf/.test(r.lab)||r.v==='r-reit-gs'||(r.v==='r-vt'&&r.d==='2027-01-10')||/^Training/.test(r.lab))&&'Startzeit Lauf 2 steht nicht fest – eintragen, sobald bekannt'].filter(Boolean);
+ $('rnote').textContent=`Quelle: ${r.f}.${r.note?' '+r.note:''}${miss.length?' '+miss.join('. ')+'.':''} Dann „Wetter laden“.`;if(tr){setArea('training');$('rnote').textContent='Aus dem Rennkalender übernommen: '+r.ev+', '+r.lab+'. '+$('rnote').textContent}render()});
+try{$('rcat').value=localStorage.getItem('rw-cat')??'A'}catch(e){}$('rcat').addEventListener('change',()=>{try{localStorage.setItem('rw-cat',$('rcat').value)}catch(e){}fillRaces();$('rnote').textContent=''});
+fillRaces();
+$('load').addEventListener('click',loadWX);
+['hs','hz','date'].forEach(i=>$(i).addEventListener('change',()=>{if(WX)WX=null;if(i==='date')clearOV();else setPez();render()}));
+$('hp').addEventListener('change',()=>{const v=venue(),x=num('hp'),hs=num('hs'),hz=num('hz');if(x==null)delete PZO[v.id];else PZO[v.id]=hs!=null&&hz!=null?Math.max(Math.min(hs,hz),Math.min(Math.max(hs,hz),x)):x;lsSet('rw-pez',PZO);setPez();render()});
+document.querySelectorAll('#area button').forEach(b=>b.addEventListener('click',()=>{setArea(b.dataset.a);render()}));
+document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
+$('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
+$('inv').addEventListener('change',e=>{const i=e.target,o=PO[i.dataset.id]||(PO[i.dataset.id]={});if(i.value===''||Number(i.value)<0)delete o[i.dataset.k];else o[i.dataset.k]=Number(i.value);if(!Object.keys(o).length)delete PO[i.dataset.id];savePO();drawInv(true);render()});
+['race','time','bib','intv','time2','inj','cam','lst','lsn','ost',...OV].forEach(i=>$(i).addEventListener('input',render));
+$('lclr').addEventListener('click',()=>{clearOV();render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window._sum||'');$('copied').textContent='Kopiert.'}catch(e){$('copied').textContent='Kopieren nicht möglich.'}});
+$('newp').addEventListener('click',()=>{$('pf').reset();$('pres').innerHTML='';$('dlg').showModal()});
+$('pcancel').addEventListener('click',()=>$('dlg').close());
+$('pqs').addEventListener('click',async()=>{const q=$('pq').value.trim();if(!q)return;$('pres').innerHTML='<li class="small">Suche …</li>';
+ try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=de`);const j=await r.json();
+  $('pres').innerHTML=(j.results||[]).map((x,k)=>`<li><button type="button" data-k="${k}">${esc(x.name)} · ${esc(x.admin1||'')} ${esc(x.country_code||'')} · ${x.elevation??'–'} m</button></li>`).join('')||'<li class="small">Nichts gefunden.</li>';
+  $('pres').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const x=j.results[b.dataset.k];$('plat').value=x.latitude.toFixed(4);$('plon').value=x.longitude.toFixed(4);if(!$('pn').value)$('pn').value=x.name+' – ';$('pn').focus()}));
+ }catch(e){$('pres').innerHTML='<li class="small">Suche nicht möglich – Koordinaten von Hand eintragen.</li>'}});
+$('pf').addEventListener('submit',e=>{e.preventDefault();const v={id:'o'+Date.now(),n:$('pn').value.trim(),lat:Number($('plat').value),lon:Number($('plon').value),hs:Number($('phs').value),hz:Number($('phz').value),inj:$('pinj').checked};
+ own.unshift(v);try{localStorage.setItem('rw-pisten',JSON.stringify(own))}catch(err){}fillVenues();$('venue').value=v.id;applyVenue();WX=null;$('dlg').close();render()});
+$('delp').addEventListener('click',()=>{const v=venue();own=own.filter(x=>x!==v);try{localStorage.setItem('rw-pisten',JSON.stringify(own))}catch(e){}fillVenues();applyVenue();WX=null;render()});
+
+restore();render();
+}
+</script>
+</body>
+</html>
