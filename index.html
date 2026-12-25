@@ -70,7 +70,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 .sc .bar{flex:1;height:8px}.sc .bar i{top:0;bottom:0;background:var(--ok)}
 .better{margin-top:6px;padding:8px 12px;border-left:4px solid var(--warn);background:light-dark(#fff7ea,#2b2112);font-size:15px;border-radius:0 8px 8px 0}
 .chain{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chain div{background:var(--card);border:2px solid var(--red);border-radius:10px;padding:8px 12px}
+.chain>div{background:var(--card);border:2px solid var(--red);border-radius:10px;padding:8px 12px}
 .chain small{display:block;color:var(--mut);font-size:13px}
 .plan{counter-reset:p;display:grid;gap:12px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -159,7 +159,9 @@ details>summary::before{content:"▸";margin-right:8px}details[open]>summary::be
 .inv .kbn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
 .inv .kbn i{font-style:normal;color:var(--blue);font-size:.8em;margin-left:6px}
 .inv .kb td:first-child{font-size:16px;line-height:1.45;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mc);border-radius:6px;padding:10px 12px}
-.inv .kb p{margin:0 0 8px}.inv .kb dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:15px}.inv .kb dt{color:var(--mut)}.inv .kb dd{margin:0}
+.wn{all:unset;box-sizing:border-box;cursor:pointer;font-weight:600}.wn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}.wn i{font-style:normal;color:var(--blue);font-size:.85em;margin-left:5px}.wn i::before{content:"▸"}.wn[aria-expanded=true] i::before{content:"▾"}
+.wd{grid-column:1/-1;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px;font-weight:400;line-height:1.45;max-width:34em}.wd[hidden]{display:none}
+.inv .kb p,.wd p{margin:0 0 8px}.inv .kb dl,.wd dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:15px}.inv .kb dt,.wd dt{color:var(--mut)}.inv .kb dd,.wd dd{margin:0}
 #inv.nurlager .kbm{display:none}
 #inv.ohnepreis td.n,#inv.ohnepreis thead th:nth-child(2){display:none}
 #inv.nurlager .leer{display:none}
@@ -290,15 +292,15 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <p class="lead" id="sumlead">Datum, Piste und Disziplin wählen, dann Wetter laden oder Messwerte eintragen.</p>
 <div class="chain" id="chain"></div>
 <div id="better"></div>
-<label class="chk" style="margin-top:10px"><input type="checkbox" id="alleo" aria-controls="alle"> Alle Wachsoptionen anzeigen (auch nicht auf Lager)</label>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="alleo" autocomplete="off" aria-controls="alle"> Alle Wachsoptionen anzeigen (auch nicht auf Lager)</label>
 <div id="alle"></div>
 <div class="row"><button type="button" id="copy">Zusammenfassung kopieren</button><span class="small" id="copied"></span></div>
 </section>
 
 <section id="punkte">
 <h2>Wachsvorschläge je Messpunkt</h2>
-<p class="lead">Je Schicht die besten zwei Optionen für Start, Primary Effect Zone und Ziel, alle weiteren zum Ausklappen. „passt für alle“ heißt: Temperatur und Feuchte liegen an allen drei Messpunkten im Bereich des Wachses.</p>
-<label class="chk"><input type="checkbox" id="ost"> nur Wachse aus dem Lager zeigen</label>
+<p class="lead">Je Schicht die besten zwei Optionen für Start, Primary Effect Zone und Ziel, alle weiteren zum Ausklappen. Tippe auf ein Wachs für Bügeltemperatur und Kurzbeschreibung. „passt für alle“ heißt: Temperatur und Feuchte liegen an allen drei Messpunkten im Bereich des Wachses.</p>
+<label class="chk"><input type="checkbox" id="oauch" autocomplete="off"> Auch Optionen zeigen, die aktuell nicht im Lager sind</label>
 <div id="kb"></div>
 </section>
 
@@ -340,7 +342,7 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <details><summary>Finish und Lauf 2</summary><div class="wi"><p>Vom Finish wenig nehmen. Zu viel Produkt bremst.</p><p><b>Unsere Linie:</b> Block am Vorabend, Liquid am Renntag. Vor Lauf 2 leicht Kupfer, dann Nylon, dann eine Schicht des wärmeren Jet Liquid, keinen Block mehr.</p><ul><li><b>Toko:</b> Jet Liquid ca. 2 Stunden vor dem Start, von hinten nach vorne, nicht bürsten. Beim Jet Bloc ist die Zeit kaum wichtig, weil fast nichts verdunstet. Vor Lauf 2 überlädt er den Ski.</li><li><b>Vola:</b> Flüssige Produkte mindestens 15 Minuten trocknen lassen, am besten 2 Stunden.</li><li><b>Swix:</b> World-Cup-Liquids allein oder über dem Pulver für zusätzliches Tempo.</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski sieht unter −10 °C bei trockenem Schnee kaum einen Vorteil durch ein Finish, auf Kunstschnee dagegen immer.</p></div></details>
 <details><summary>Zwischen zwei Wachsen</summary><div class="wi"><p>Zu weiches Wachs wird von harten Kristallen abgetragen und nimmt Schmutz auf.</p><p><b>Unsere Linie:</b> Die App nimmt den besten Kompromiss über Start, Primary Effect Zone und Ziel. Bei Grenzwerten entscheidet der Gleittest.</p><ul><li><b>Toko:</b> Im Übergang werden Warm und Mid oder Mid und Cold gemischt (High Performance).</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski rät im Zweifel zum kälteren, härteren Wachs.</p></div></details>
 <h3 class="wg">Arbeiten am Ski</h3>
-<details><summary>Bügeln</summary><div class="wi"><p>Raucht das Wachs, ist das Eisen zu heiß und das Wachs verliert Wirkung. Das Eisen nie stehen lassen.</p><p><b>Unsere Linie:</b> Es gelten Verpackung und Hersteller. Bei Swix PS stammen die Werte von raceday.ski und decken sich mit eigenen Aufzeichnungen.</p><ul><li><b>Vola:</b> Ca. 25 g Wachs je Paar, bei Raumtemperatur arbeiten. Zuerst verteilen, dann langsamer gleichmäßig einbügeln. Die Temperatur steht auf dem Etikett.</li><li><b>Holmenkol:</b> Die angegebene Temperatur nicht überschreiten und gut lüften.</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski empfiehlt einen einzigen langsamen Durchgang von 15–20 Sekunden für die ganze Skilänge.</p></div></details>
+<details><summary>Bügeln</summary><div class="wi"><p>Raucht das Wachs, ist das Eisen zu heiß und das Wachs verliert Wirkung. Das Eisen nie stehen lassen.</p><p><b>Unsere Linie:</b> Es gelten Verpackung und Hersteller. Bei Swix PS laut Swix (Verpackung): PS5 150 °C, PS6 145 °C, PS7 140 °C, PS8 130 °C, PS10 120 °C.</p><ul><li><b>Vola:</b> Ca. 25 g Wachs je Paar, bei Raumtemperatur arbeiten. Zuerst verteilen, dann langsamer gleichmäßig einbügeln. Die Temperatur steht auf dem Etikett.</li><li><b>Holmenkol:</b> Die angegebene Temperatur nicht überschreiten und gut lüften.</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski empfiehlt einen einzigen langsamen Durchgang von 15–20 Sekunden für die ganze Skilänge.</p></div></details>
 <details><summary>Auskühlen</summary><div class="wi"><p>Das Wachs muss im Belag fest werden. Bei Raumtemperatur auskühlen lassen, nicht im Freien.</p><p><b>Unsere Linie:</b> Mindestzeiten der Hersteller, länger schadet nicht.</p><ul><li><b>Swix:</b> mind. 10 min</li><li><b>Toko:</b> mind. 1 h, Jet Powder 20–30 min</li><li><b>Holmenkol:</b> mind. 1–2 h</li><li><b>Vola:</b> mind. 2 h, je länger, desto wirksamer</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski nennt für alle Marken mindestens 30 Minuten, besser 1 Stunde oder über Nacht.</p></div></details>
 <details><summary>Bürsten</summary><div class="wi"><p>Bürsten legt die Struktur frei. Immer von der Schaufel zum Ende.</p><p><b>Unsere Linie:</b> Bürsten und Reihenfolge nach Hersteller, wie bei den Arbeitsschritten angegeben.</p><ul><li><b>Vola:</b> Bronze, Nylon, Rosshaar. Rotorbürsten höchstens 1500 U/min mit wenig Druck, zum Schluss immer von Hand.</li><li><b>Toko:</b> Nach dem Abziehen Kupfer oder Stahl, dann die Polierbürste.</li><li><b>Holmenkol:</b> Abziehen und Ausbürsten ein- bis zweimal wiederholen, das gibt eine glattere Oberfläche.</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski rät zu 15–20 Zügen je Bürste. Grundwachs unter Rennwachs dort nur abziehen, nicht bürsten.</p></div></details>
 <details><summary>Nach dem Rennen und im Sommer</summary><div class="wi"><p>Ein Ski ohne Wachs trocknet aus. Deshalb nie ungewachst liegen lassen.</p><p><b>Unsere Linie:</b> Nach dem Rennen ausbürsten, bei Bedarf reinigen, neu wachsen.</p><ul><li><b>Holmenkol:</b> Nach dem Einsatz ausbürsten, Grundwachs auftragen und nicht abziehen. Nach mehreren Einsätzen mit Renn- und Finish-Wachs auch vor dem nächsten Rennen reinigen.</li><li><b>Vola:</b> Kanten vom Wachs befreien, damit sie nicht rosten.</li><li><b>Toko:</b> Heißwachs schützt den Belag auch über den Sommer.</li></ul><p class="anm"><b>Anmerkung:</b> raceday.ski rät für den Sommer zu einer dicken Schicht weichem Wachs und trockener, kühler Lagerung.</p></div></details>
@@ -694,8 +696,8 @@ const P=[];
 const add=o=>P.push(Object.assign({b:'both',t:null,h:null,sn:null,d:all4(.8,.8,.8,.8),st:false,iron:'siehe Verpackung'},o));
 // Basis / Heißwachs
 [['HS5 Türkis',[-18,-10],'160 °C'],['HS6 Blau',[-12,-6],'155 °C'],['HS7 Violett',[-8,-2],'150 °C'],['HS8 Rot',[-4,4],'150 °C'],['HS10 Gelb',[0,10],'150 °C']].forEach(([n,t,i])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' High Speed',L:'base',art:'Heißwachs',t,iron:i+' (Verpackung)',st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.85,.85,.85,.85)}));
-// Bügeltemperaturen PS laut raceday.ski/wachs/swix (25.12.2026), vom Nutzer mit eigenen Aufzeichnungen bestätigt
-[['PS6 Blau',[-12,-6],'145 °C (143–147 °C)'],['PS7 Violett',[-8,-2],'140 °C (138–142 °C)'],['PS8 Rot',[-4,4],'130 °C (128–132 °C)'],['PS10 Gelb',[0,10],'120 °C (118–122 °C)']].forEach(([n,t,iron])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' Performance Speed',L:'base',art:'Heißwachs',t,iron,st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.75,.75,.75,.75),note:'Basiswachs (laut Swix auf Weltcup-Niveau), eher Training'}));
+// Bügeltemperaturen PS laut Swix (Verpackung, vom Nutzer am 25.12.2026 bestätigt)
+[['PS6 Blau',[-12,-6],'145 °C (143–147 °C, Verpackung)'],['PS7 Violett',[-8,-2],'140 °C (138–142 °C, Verpackung)'],['PS8 Rot',[-4,4],'130 °C (128–132 °C, Verpackung)'],['PS10 Gelb',[0,10],'120 °C (118–122 °C, Verpackung)']].forEach(([n,t,iron])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' Performance Speed',L:'base',art:'Heißwachs',t,iron,st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.75,.75,.75,.75),note:'Basiswachs (laut Swix auf Weltcup-Niveau), eher Training'}));
 add({id:'swpolar',mk:'Swix',n:'Swix Pro Polar PSP-18',L:'base',art:'Heißwachs',t:[-32,-14],iron:'155 °C (Verpackung)',st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, Nylon',steps:S.swixHot});
 add({id:'vbhl',mk:'Vola',n:'Vola Base Hard Liquid 250 ml',L:'base',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(1,.9,.35,.25),steps:S.volaBase,brush:'Plexi, Kombibürste Nylon/Rosshaar',cool:'einwirken lassen',note:'laut Vola SL/RS'});
 add({id:'vbml',mk:'Vola',n:'Vola Base Medium Liquid 250 ml',L:'base',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(.5,.9,.9,.6),steps:S.volaBase,brush:'Plexi, Kombibürste Nylon/Rosshaar',cool:'einwirken lassen',note:'laut Vola RS/SG'});
@@ -770,13 +772,13 @@ const PRICE=(()=>{const V=/^v(LMM|HMM|LM|HM)(Block|Liquid)/,VP={LMBlock:24.5,HMB
  return p=>{const m=p.id.match(V);if(m)return{pk:m[2]==='Liquid'?'100 ml':'80 g',v:VP[m[1]+m[2]]};const r=R.find(r=>r[0].test(p.id));return r?{pk:r[1],v:r[2],ca:!!r[3]}:null}})();
 // Lagerartikel, die nicht in der Wachswahl vorkommen (Reiniger, PS5)
 const EXTRA=[
- {id:'xps5',mk:'Swix',n:'Swix PS5 Performance Speed',art:'Heißwachs',t:[-18,-10],iron:'150 °C (148–152 °C)',cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',pr:{pk:'180 g',v:27}},
+ {id:'xps5',mk:'Swix',n:'Swix PS5 Performance Speed',art:'Heißwachs',t:[-18,-10],iron:'150 °C (148–152 °C, Verpackung)',cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',pr:{pk:'180 g',v:27}},
  {id:'xi84',mk:'Swix',n:'Swix Glide Wax Cleaner',art:'Reiniger',pr:{pk:'500 ml',v:50}},
  {id:'xfl',mk:'Swix',n:'Swix Cleaner für Fluorwachse (Pumpspray)',art:'Reiniger',pr:{pk:'–',v:25,ca:true}},
  {id:'xi94',mk:'Swix',n:'Swix World Cup Pro Cleaner I94',art:'Reiniger',pr:{pk:'250 ml',v:27}},
  {id:'xtr',mk:'Toko',n:'Toko Racing Wax Remover WorldCup',art:'Reiniger',pr:{pk:'–',v:30,ca:true}},
  {id:'xvp',mk:'Vola',n:'Vola Ski Wax Remover Pro',art:'Reiniger',pr:{pk:'250 ml',v:17}},
- {id:'xr21',mk:'Vola',n:'Vola Ski Wax Remover R021',art:'Heißreinigung',pr:{pk:'200 g',v:25}}];
+ {id:'xr21',mk:'Vola',n:'Vola Ski Wax Remover R021',art:'Heißreinigung',iron:'110 °C (laut Packung im Vola-Video, eigene Packung prüfen)',pr:{pk:'200 g',v:25}}];
 // Produkte, die nicht im Lager sind und nur in der Lagerliste stehen (Serien laut FIS-Referenz v4.2, MX-E laut vola.fr)
 const FEHLT=[];{const f=(mk,ser,art,namen,pr)=>namen.forEach(n=>FEHLT.push({id:'f'+(ser+n).replace('+','Plus').replace(/[^A-Za-z0-9]/g,''),mk,ser,n:(mk+' '+ser+' '+n).trim(),art,pr:pr||{pk:'–',v:null}}));
  f('Vola','MX-E Block','Heißwachs',['Blau','Violett','Gelb'],{pk:'80 g',v:12.5,ca:true});f('Vola','MX-E Liquid','Liquid',['Gelb'],{pk:'250 ml',v:40.5,ca:true});
@@ -788,6 +790,16 @@ const FEHLT=[];{const f=(mk,ser,art,namen,pr)=>namen.forEach(n=>FEHLT.push({id:'
  f('Maplus','BP10 Solid','Heißwachs',['Yellow','Red','Violet']);f('Maplus','BP10 Liquid','Liquid',['Hot','Med','Cold']);f('Maplus','GM Powder','Heißwachs (Pulver)',['Hot','Med','Cold','Hot Moly','Med Moly','Cold Moly']);f('Maplus','Xcelerate Pro Liquid','Liquid',['Hot','Med','Cold']);f('Maplus','Xcelerate Pro Powder','fest, kalt (Pulver mit Kork)',['Hot','Med','Cold']);f('Maplus','Clean','Reiniger',['']);
  f('Holmenkol','Base Wax','Heißwachs',['Alphamix Yellow','Betamix Red','Ultramix Blue']);f('Holmenkol','Delta Mix Universal','Heißwachs',['']);f('Holmenkol','Performance Bar','Heißwachs',['Purple']);f('Holmenkol','Racing Black Bar','Heißwachs',['Yellow','Red','Blue']);f('Holmenkol','Base Liquid','Liquid',['Alphamix','Betamix','Ultramix','Performance (21)']);f('Holmenkol','Racing Liquid','Liquid',['Yellow','Red','Blue']);
  f('Holmenkol','Worldcup Finish Powder','Heißwachs (Pulver)',['Yellow','Red+','Red','Blue']);f('Holmenkol','Worldcup Finish Speed Block','fest, kalt (einkorken)',['Yellow','Red','Blue']);f('Holmenkol','Reiniger','Reiniger',['Racing Cleaner 2.0','Wax Ab','Syntec FF Cleaner'])}
+// Bügel- und Schneetemperatur der fehlenden Produkte (Referenz v4.2: Maplus-Katalog 2025, Holmenkol Race Guide 26/27)
+{const W={'Maplus Racing Base Arctic':['160 °C',-30,-10],'Maplus Racing Base Med':['140 °C',-10,-5],'Maplus Racing Base Soft':['130 °C',-5,0],'Maplus Racing Base X-Soft':['120 °C',-2,0],
+ 'Maplus Xcelerate Pro 1':['130 °C',-3,0],'Maplus Xcelerate Pro 2':['140 °C',-8,-2],'Maplus Xcelerate Pro 3':['140 °C',-13,-7],'Maplus Xcelerate Pro 4':['140 °C',-22,-13],
+ 'Maplus GM Solid Hot':['140 °C',-3,0],'Maplus GM Solid Med':['130 °C',-9,-2],'Maplus GM Solid Cold':['150 °C',-22,-8],'Maplus BP10 Solid Yellow':['130 °C',-3,0],'Maplus BP10 Solid Red':['140 °C',-9,-2],'Maplus BP10 Solid Violet':['145 °C',-22,-8],
+ 'Holmenkol Base Wax Alphamix Yellow':['115–125 °C',-4,0],'Holmenkol Base Wax Betamix Red':['125–135 °C',-14,-4],'Holmenkol Base Wax Ultramix Blue':['135–140 °C',-20,-8],'Holmenkol Delta Mix Universal':['120–125 °C',-12,0],'Holmenkol Performance Bar Purple':['130–140 °C',-12,0],
+ 'Holmenkol Racing Black Bar Yellow':['115–125 °C',-4,0],'Holmenkol Racing Black Bar Red':['115–125 °C',-10,-4],'Holmenkol Racing Black Bar Blue':['115–125 °C',-15,-8]};
+ for(const [n,lo,hi] of [['Hot',-3,0],['Med',-9,-2],['Cold',-22,-8]])W['Maplus GM Powder '+n]=W['Maplus GM Powder '+n+' Moly']=['160 °C',lo,hi];
+ for(const [n,lo,hi] of [['Yellow',-4,0],['Red+',-6,-1],['Red',-12,-4],['Blue',-20,-10]])W['Holmenkol Worldcup Finish Powder '+n]=['150–160 °C, nie über 165 °C',lo,hi];
+ for(const [n,[i,lo,hi]] of Object.entries(W)){const p=FEHLT.find(p=>p.n===n);if(p)Object.assign(p,{iron:i,t:[lo,hi],b:'snow'});else console.warn('Produkt fehlt: '+n)}
+ const b=FEHLT.find(p=>/BP88$/.test(p.n));if(b)b.iron='max. 120 °C'}
 // Produktserie eines Artikels
 const SERIE=[[/^swHS/,'HS'],[/^(swPS|xps5)/,'PS'],[/^swp(PF|PC|PM)/,'World Cup Pulver'],[/^tsp/,'TS Powder'],[/^ts(8|10)$/,'TS Liquid'],[/^tt/,'TS Turbo'],[/^lf/,'World Cup Liquid'],[/^vb[hm]l$/,'Base Liquid'],[/^vb/,'Base Block'],[/^vmxeb/,'MX-E Block'],[/^vmxe/,'MX-E Liquid'],[/^vmx901/,'MX901'],[/^m23/,'M23'],[/^vpr/,'Propulsor'],[/^xvp$/,'Ski Wax Remover'],[/^tnf/,'NF Hot Wax'],[/^tbp/,'Base Performance'],[/^thp/,'High Performance'],[/^tjp/,'Jet Powder'],[/^tjl/,'Jet Liquid'],[/^tjb/,'Jet Bloc'],[/^hff21/,'Performance Bar'],[/^hffb/,'Racing Bar'],[/^hwc/,'Worldcup Finish Liquid'],[/^gm/,'GM Boost']];
 const serieOf=p=>{if(p.ser)return p.ser;const m=p.id.match(/^v(LMM|HMM|LM|HM)(Block|Liquid)/);return m?m[1]+m[2]:(SERIE.find(x=>x[0].test(p.id))||[0,p.id])[1]};
@@ -891,7 +903,7 @@ let disc='SL',WX=null;
 const effTime=()=>{const t=$('time').value||'10:00',b=num('bib'),s=num('intv');if(!b||!s||area!=='race')return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
 $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
-const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ost','alleo','ozeig','mzeig',...OV];
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ozeig','mzeig',...OV];
 const showPr=()=>{const pz=$('pzeig').checked;$('preise').hidden=$('pquell').hidden=!pz;$('inv').classList.toggle('ohnepreis',!pz);$('ovein').hidden=!$('ozeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
 let HALL=null,struk='mittel',wahl='aus';
@@ -1079,25 +1091,25 @@ function render(){
  // Ergebnisse
  const L=TRAIN()?[['trbase'],['trfin','optional']]:layersFor(disc);
  if(!cs.length){['kb','plan','chain','better','alle'].forEach(i=>$(i).innerHTML='');window._sum='';$('sumlead').textContent='Wetter laden oder unter „Override Weather Data“ mindestens eine Lufttemperatur eintragen.';return}
- const chain=[],plan=[],bet=[],alle=[],kb=[],only=$('ost').checked;
- const optH=(x,best,all,key)=>`<div class="opt${best?' best':''}"><div class="nm"><span class="mk" style="background:${MK[x.p.mk]}"></span>${farbName(x.p.n)}${x.p.st?' <span class="tag ok">im Lager</span>':` <span class="tag no">nicht im Lager${x.p.stn?' · '+x.p.stn:''}</span>`}${all?' <span class="tag all">passt für alle</span>':''}</div>
+ const chain=[],plan=[],bet=[],alle=[],kb=[],only=!$('oauch').checked;
+ const optH=(x,best,all,key)=>`<div class="opt${best?' best':''}"><div class="nm">${wBtn(x.p,key+':'+x.p.id,true)}${x.p.st?' <span class="tag ok">im Lager</span>':` <span class="tag no">nicht im Lager${x.p.stn?' · '+x.p.stn:''}</span>`}${all?' <span class="tag all">passt für alle</span>':''}</div>
   <div class="sc"><div class="bar"><i style="left:0;width:${Math.round(x.s*100)}%"></i></div>${Math.round(x.s*100)}</div>
   <div class="pr">${packTxt(x.p)}</div>
-  <div class="why">${esc(x.p.art)}${x.p.t?' · '+rng(x.p.t)+(x.p.b==='snow'?' Schnee':x.p.b==='air'?' Luft':''):''} — ${esc(x.why.join(' · '))}</div></div>`;
+  <div class="why">${esc(x.p.art)}${x.p.t?' · '+rng(x.p.t)+(x.p.b==='snow'?' Schnee':x.p.b==='air'?' Luft':''):''} — ${esc(x.why.join(' · '))}</div>${wDet(x.p,key+':'+x.p.id)}</div>`;
  for(const [l,opt] of L){
-  const Ac=rankC(l,cs,disc,false),b=rankC(l,cs,disc,true)[0],a=Ac[0],fits=new Set(Ac.filter(x=>x.fit).map(x=>x.p.id));
+  const Ac=rankC(l,cs,disc,false),b=rankC(l,cs,disc,true)[0],a=Ac[0],fits=new Set(Ac.filter(x=>x.fit&&(!only||x.p.st)).map(x=>x.p.id));
   kb.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${LAYERS[l].w}${pts.every(x=>x.ok)?' · '+(fits.size===1?'1 Wachs passt':fits.size+' Wachse passen')+' für alle drei Messpunkte':''}</small></h3><div class="pts">`+pts.map(x=>{
    const R=x.ok?rank(l,x.c,disc,only):[],key=l+x.k,rest=R.slice(2);
-   return `<div class="pt"><h4>${x.n}${hAt(x.k)!=null?' · '+hAt(x.k)+' m':''}</h4><p class="small">${x.ok?`Luft ${sgn(x.c.air)} °C · Schnee ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C · ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}${x.own?' · <b>mit Messwerten</b>':''}`:'keine Werte'}</p>${R.slice(0,2).map((o,i)=>optH(o,i===0,fits.has(o.p.id))).join('')||(x.ok?'<p class="small">Kein passendes Wachs bei dieser Auswahl.</p>':'<p class="small">Wetter laden oder Messwerte eintragen.</p>')}${rest.length?`<details data-k="${key}"${openD.has(key)?' open':''}><summary>${rest.length} weitere${rest.length===1?' Option':' Optionen'}</summary>${rest.map(o=>optH(o,false,fits.has(o.p.id))).join('')}</details>`:''}</div>`}).join('')+'</div></div>');
-  if($('alleo').checked){const nl=Ac.filter(x=>!x.p.st).length;alle.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${Ac.length?`${Ac.length-nl} im Lager, ${nl} nicht im Lager`:'keine passenden Wachse'}</small></h3>${Ac.map((x,i)=>optH({...x,why:(x.r[1]||x.r[0]).why},i===0,x.fit)).join('')}</div>`)}
-  if(a&&!a.p.st&&(!b||a.s-b.s>=.08))bet.push(`<div class="better"><b>Besser, nicht im Lager (${LAYERS[l].t}):</b> ${farbName(a.p.n)}, Wertung ${Math.round(a.s*100)}${b?' statt '+Math.round(b.s*100):', im Lager nichts Passendes'}. ${packTxt(a.p)}</div>`);
+   return `<div class="pt"><h4>${x.n}${hAt(x.k)!=null?' · '+hAt(x.k)+' m':''}</h4><p class="small">${x.ok?`Luft ${sgn(x.c.air)} °C · Schnee ${x.c.snowEst?'ca. ':''}${sgn(x.c.snow)} °C · ${x.c.rh==null?'–':Math.round(x.c.rh)+' %'}${x.own?' · <b>mit Messwerten</b>':''}`:'keine Werte'}</p>${R.slice(0,2).map((o,i)=>optH(o,i===0,fits.has(o.p.id),key)).join('')||(x.ok?'<p class="small">Kein passendes Wachs '+(only?'im Lager':'bei dieser Auswahl')+'.</p>':'<p class="small">Wetter laden oder Messwerte eintragen.</p>')}${rest.length?`<details data-k="${key}"${openD.has(key)?' open':''}><summary>${rest.length} weitere${rest.length===1?' Option':' Optionen'}</summary>${rest.map(o=>optH(o,false,fits.has(o.p.id),key)).join('')}</details>`:''}</div>`}).join('')+'</div></div>');
+  if($('alleo').checked){const nl=Ac.filter(x=>!x.p.st).length;alle.push(`<div class="layer"><h3>${LAYERS[l].t}${opt?' <small>optional</small>':''} <small>· ${Ac.length?`${Ac.length-nl} im Lager, ${nl} nicht im Lager`:'keine passenden Wachse'}</small></h3>${Ac.map((x,i)=>optH({...x,why:(x.r[1]||x.r[0]).why},i===0,x.fit,'A'+l)).join('')}</div>`)}
+  if(a&&!a.p.st&&(!b||a.s-b.s>=.08))bet.push(`<div class="better"><b>Besser, nicht im Lager (${LAYERS[l].t}):</b> ${wBtn(a.p,'B'+l+a.p.id)}, Wertung ${Math.round(a.s*100)}${b?' statt '+Math.round(b.s*100):', im Lager nichts Passendes'}. ${packTxt(a.p)}${wDet(a.p,'B'+l+a.p.id)}</div>`);
   if(b&&b.s<.55)bet.push(`<div class="better"><b>${LAYERS[l].t}:</b> Das beste Lagerprodukt passt nur mäßig (${Math.round(b.s*100)}). Bereich prüfen oder Nachkauf erwägen.</div>`);
-  if(b){chain.push(`<div><small>${LAYERS[l].t}${opt?' (optional)':''}</small>${farbName(b.p.n)}${b.fit?' <span class="tag all">passt für alle</span>':''}<small>Wertung ${Math.round(b.s*100)}${b.r.length===3?' · Start '+Math.round(b.r[0].s*100)+' / Zone '+Math.round(b.r[1].s*100)+' / Ziel '+Math.round(b.r[2].s*100):''}</small></div>`);plan.push({l,opt,p:b.p})}
+  if(b){chain.push(`<div><small>${LAYERS[l].t}${opt?' (optional)':''}</small>${wBtn(b.p,'C'+l+b.p.id)}${b.fit?' <span class="tag all">passt für alle</span>':''}<small>Wertung ${Math.round(b.s*100)}${b.r.length===3?' · Start '+Math.round(b.r[0].s*100)+' / Zone '+Math.round(b.r[1].s*100)+' / Ziel '+Math.round(b.r[2].s*100):''}</small>${wDet(b.p,'C'+l+b.p.id)}</div>`);plan.push({l,opt,p:b.p})}
   else chain.push(`<div style="border-color:var(--warn)"><small>${LAYERS[l].t}${opt?' (optional)':''}</small>nicht im Lager${a?' – '+esc(a.p.n):''}</div>`);
  }
  // Lauf 2 (Prognose zur zweiten Startzeit, ebenfalls Kompromiss über alle Messpunkte)
  let l2=null;const C2=cs2&&!TRAIN()?cs2[1]:null;
- if(C2){const B2=rankC('liquid',cs2,disc,true);if(B2[0]){l2=B2[0].p;chain.push(`<div><small>Lauf 2 (${esc($('time2').value)}, ${sgn(C2.air)} °C)</small>${esc(l2.n)}</div>`)}}
+ if(C2){const B2=rankC('liquid',cs2,disc,true);if(B2[0]){l2=B2[0].p;chain.push(`<div><small>Lauf 2 (${esc($('time2').value)}, ${sgn(C2.air)} °C)</small>${wBtn(l2,'L2'+l2.id)}${wDet(l2,'L2'+l2.id)}</div>`)}}
  $('kb').innerHTML=kb.join('');$('chain').innerHTML=chain.join('');$('better').innerHTML=bet.join('');$('alle').innerHTML=alle.length?'<p class="small" style="margin:8px 0 0">Alle zu den Bedingungen passenden Wachse, bestes zuerst. Wertung: Durchschnitt über die Messpunkte. Der empfohlene Aufbau oben und die Arbeitsschritte bleiben beim Lager.</p>'+alle.join(''):'';
  $('kb').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>d.open?openD.add(d.dataset.k):openD.delete(d.dataset.k)));
  $('sumlead').textContent=`${TRAIN()?'Training – ':''}${DN[disc]} · ${venue().n} · ${$('date').value.split('-').reverse().join('.')} · ${SN[K.type]}. Bester Kompromiss je Schicht aus dem Lager, Durchschnitt über ${cs.length===3?'alle drei Messpunkte':cs.length===1?'einen Messpunkt':cs.length+' Messpunkte'}:`;
@@ -1123,7 +1135,7 @@ function drawService(){
  const R=SERVICE(struk==='grob').filter(x=>!MKOFF.has(x.mk)).map((x,i)=>({...x,i,q:x.use.filter(has).length/x.use.length})).sort((a,b)=>b.q-a.q||a.i-b.i);
  const card=(x,best)=>`<div class="step"${best?' style="border:2px solid var(--red)"':''}><h3><span class="mk" style="background:${MK[x.mk]}"></span>${esc(x.n)} ${x.q===1?'<span class="tag ok">alles im Lager</span>':x.q?'<span class="tag no">teilweise im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</h3>
   <div class="when">Durchgänge: ${esc(x.dur)}</div><ol>${x.ol.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>
-  <table>${x.use.map(p=>`<tr><td>${farbName(p.n)} ${has(p)?'<span class="tag ok">im Lager</span>':'<span class="tag no">nicht im Lager</span>'}</td><td>${packTxt(p)}</td></tr>`).join('')}</table>
+  <table>${x.use.map(p=>`<tr><td>${wBtn(p,'S'+x.i+p.id)} ${has(p)?'<span class="tag ok">im Lager</span>':'<span class="tag no">nicht im Lager</span>'}${wDet(p,'S'+x.i+p.id)}</td><td>${packTxt(p)}</td></tr>`).join('')}</table>
   <div class="meta" style="margin-top:6px">${esc([x.alt,x.note].filter(Boolean).join(' '))}${struk==='grob'&&x.mk!=='Swix'?' Zur groben Struktur nennt der Hersteller keinen eigenen Ablauf.':''}</div></div>`;
  $('svc').innerHTML=R.length?`<div class="plan">${R.slice(0,2).map((x,i)=>card(x,i===0)).join('')}</div>`+(R.length>2?`<details${openD.has('svc')?' open':''}><summary>${R.length-2} weitere Abläufe</summary><div class="plan">${R.slice(2).map(x=>card(x)).join('')}</div></details>`:''):'<p class="small">Kein Hersteller ausgewählt.</p>';
  $('svc').querySelector('details')?.addEventListener('toggle',e=>e.target.open?openD.add('svc'):openD.delete('svc'));
@@ -1142,20 +1154,25 @@ const KURZ={HS:'Fluorfreies Heißwachs der Reihe High Speed. Für Training sowie
 const KZEIT={xi84:'5–10 min trocknen',xi94:'bis trocken',xtr:'ablüften lassen',xr21:'keine – warm abziehen'},KBUER={xi84:'Fiberlene, feine Stahlbürste, danach Stahl/Bronze',xi94:'Fiberlene, alte Stahlbürste, danach saubere Bürsten',xtr:'Base Tex, danach Kupfer/Stahl',xr21:'Plexiklinge'};
 const KART={Warm:'Feuchter bis nasser Schnee.',Mid:'Mittlerer Bereich.',Cold:'Kalte bis mittlere Bedingungen.'};
 const kurzOf=p=>KURZ[p.id]||KURZ[serieOf(p)]||'';
-function kurzHtml(p){const D=[],w=p.n.match(/(Warm|Mid|Cold)$/),mol=/Moly/.test(p.n);let t=kurzOf(p);
+function kurzHtml(p){const D=[],w=p.n.match(/(Warm|Mid|Cold)$/),mol=/Moly/.test(p.n);let t=kurzOf(p)||(p.note?p.note.replace(/( · )?(Bügeltemperatur|laut Verpackung)[^·]*/g,''):'');
  if(/^Jet (Liquid|Bloc)$/.test(serieOf(p))&&w)t+=' '+KART[w[1]];if(serieOf(p)==='Propulsor')t+=mol?' Moly: für alten, schmutzigen Schnee und Kunstschnee.':' Ohne Moly.';
  const zahl=x=>(x>0?'+':'')+String(x).replace('-','−');
  if(p.t)D.push(['Temperatur',zahl(p.t[1])+' bis '+zahl(p.t[0])+' °C '+({air:'Luft',snow:'Schnee'}[p.b]||'(Luft und Schnee)')]);
  else if(!/reini/i.test(p.art)&&!/^vb|^vmx901/.test(p.id))D.push(['Temperatur','siehe Verpackung']);
  if(/^Heiß/.test(p.art))D.push(['Bügeltemperatur',p.iron||'siehe Verpackung']);
  const z=p.cool||KZEIT[p.id],b=p.brush||KBUER[p.id];if(z)D.push([/^Heißw/.test(p.art)?'Auskühlen':'Einwirken / Trocknen',z]);if(b)D.push(['Bürsten / Werkzeug',b]);if(p.when)D.push(['Zeitpunkt',p.when]);
- return '<p>'+esc(t)+'</p>'+(D.length?'<dl>'+D.map(([a,c])=>'<dt>'+a+'</dt><dd>'+esc(c)+'</dd>').join('')+'</dl>':'')}
+ return (t?'<p>'+esc(t)+'</p>':'')+(D.length?'<dl>'+D.map(([a,c])=>'<dt>'+a+'</dt><dd>'+esc(c)+'</dd>').join('')+'</dl>':'')}
+// Wachsname zum Anklicken (Empfehlung, Vorschläge, Base Service): zeigt dieselbe Kurzbeschreibung wie das Lager
+const offenW=new Set();
+const wBtn=(p,k,mk)=>`<button type="button" class="wn" data-w="${esc(k)}" aria-expanded="${offenW.has(k)}">${mk?`<span class="mk" style="background:${MK[p.mk]}"></span>`:""}${farbName(p.n)}<i aria-hidden="true"></i></button>`;
+const wDet=(p,k)=>`<div class="wd" data-wd="${esc(k)}"${offenW.has(k)?'':' hidden'}>${kurzHtml(p)}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const k=b.dataset.w,auf=!offenW.has(k);auf?offenW.add(k):offenW.delete(k);b.setAttribute('aria-expanded',auf);const d=document.querySelector(`[data-wd="${CSS.escape(k)}"]`);if(d)d.hidden=!auf});
 const offenKB=new Set();
 const offenMK=new Set();   // Hersteller ohne Lagerware sind eingeklappt, bis man sie antippt
 function drawInv(force){
  if(!force&&$('inv').contains(document.activeElement))return;if(document.activeElement!==$('rab'))$('rab').value=RAB;
  const row=(p,cl)=>{const x=priceOf(p),c=(k,v,ca)=>`<div class="pz"><span>${k==='evp'?'EVP':'EK'}${ca?' ca.':''}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-id="${esc(p.id)}" data-k="${k}" value="${v==null?'':v.toFixed(2)}" aria-label="${k==='evp'?'EVP':'Händler-EK'} ${esc(p.n)}"> €</div>`;
-  const k=kurzOf(p),auf=k&&offenKB.has(p.id);
+  const k=kurzHtml(p),auf=k&&offenKB.has(p.id);
   return `<tr${cl?` class="${cl}"`:''}><td>${k?`<button type="button" class="kbn" data-kb="${esc(p.id)}" aria-expanded="${!!auf}">`:''}<span class="mk" style="background:${MK[p.mk]}"></span>${farbName(p.n)}${cl?' <span class="tag weg">fehlt</span>':''}${k?`<i aria-hidden="true">${auf?'▾':'▸'}</i>`:''}<br><span class="small">${esc(p.art)}${x.pk==='–'?'':' · '+x.pk}${p.stn?' · '+esc(p.stn):''}</span>${k?'</button>':''}</td><td class="n">${c('evp',x.evp,x.evpCa)}${c('ek',x.ek,x.ekCa)}</td></tr>${auf?`<tr class="kb${cl?' kbm':''}" style="--mc:${MK[p.mk]}"><td colspan="2">${kurzHtml(p)}</td></tr>`:''}`};
  $('inv').innerHTML='<thead><tr><th>Produkt / Packung</th><th>EVP inkl. MwSt.<br>Händler-EK netto</th></tr></thead><tbody>'+lagerGruppen().map(g=>{const alle=[...g.da,...g.weg].flat(),n=alle.filter(g.has).length;
   return `<tr class="mkh${n?'':' leer'}" style="--mc:${MK[g.mk]}"><th colspan="2" scope="colgroup">${n?'':`<button type="button" data-mk="${g.mk}" aria-expanded="${offenMK.has(g.mk)}">`}${g.mk}<span class="small">${n?`${n} im Lager · ${alle.length-n} fehlen`:`alle ${alle.length} Produkte fehlen`}</span>${n?'':'</button>'}</th></tr>`+(!n&&!offenMK.has(g.mk)?'':g.da.flat().map(p=>row(p,g.has(p)?'':'miss teil')).join('')+(g.weg.length?'<tr class="sub"><th colspan="2">Komplette Serie fehlt</th></tr>'+g.weg.flat().map(p=>row(p,'miss')).join(''):''))}).join('')+'</tbody>';
@@ -1489,7 +1506,7 @@ $('mzeig').addEventListener('change',()=>{$('inv').classList.toggle('nurlager',!
 $('inv').addEventListener('click',e=>{const kb=e.target.closest('button[data-kb]');if(kb){const i=kb.dataset.kb;offenKB.has(i)?offenKB.delete(i):offenKB.add(i);drawInv(true);$('inv').querySelector(`button[data-kb="${CSS.escape(i)}"]`).focus({preventScroll:true});return}
  const b=e.target.closest('button[data-mk]');if(!b)return;const m=b.dataset.mk;offenMK.has(m)?offenMK.delete(m):offenMK.add(m);drawInv(true);$('inv').querySelector(`button[data-mk="${m}"]`).focus()});
 $('inv').addEventListener('change',e=>{const i=e.target,o=PO[i.dataset.id]||(PO[i.dataset.id]={});if(i.value===''||Number(i.value)<0)delete o[i.dataset.k];else o[i.dataset.k]=Number(i.value);if(!Object.keys(o).length)delete PO[i.dataset.id];savePO();drawInv(true);render()});
-['race','time','bib','intv','time2','inj','cam','lst','lsn','ost','alleo',...OV].forEach(i=>$(i).addEventListener('input',render));
+['race','time','bib','intv','time2','inj','cam','lst','lsn','oauch','alleo',...OV].forEach(i=>$(i).addEventListener('input',render));
 $('lclr').addEventListener('click',()=>{clearOV();render()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window._sum||'');$('copied').textContent='Kopiert.'}catch(e){$('copied').textContent='Kopieren nicht möglich.'}});
 $('newp').addEventListener('click',()=>{$('pf').reset();$('pres').innerHTML='';$('dlg').showModal()});
