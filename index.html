@@ -130,6 +130,7 @@ footer{padding:20px 0 40px;font-size:13px;color:var(--mut)}
 .pt>p{margin:2px 0 0}
 .opt .pr{grid-column:1/-1;font-size:14px}
 .tag.all{background:light-dark(#dde9fb,#152c4d);color:var(--blue)}
+.wi{padding:0 0 10px 20px;max-width:46em}.wi p{margin:0 0 8px}.wi .anm{padding:8px 12px;border-left:4px solid var(--line);background:var(--card);font-size:15px;color:var(--mut);border-radius:0 8px 8px 0}
 details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blue)}
 details>summary::before{content:"▸";margin-right:8px}details[open]>summary::before{content:"▾"}
 .inv input{width:5.2em;min-height:30px;margin:0;padding:2px 6px;font-size:13px;appearance:textfield;-moz-appearance:textfield}
@@ -316,6 +317,19 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="mzeig" checked aria-controls="inv"> Fehlende Produkte anzeigen</label>
 <div class="scroll"><table class="inv ohnepreis" id="inv"></table></div>
 <p class="small" id="pquell" hidden>Preisquellen (24.12.2026): Swix und Vola laut Hersteller-Shop. Toko und Holmenkol: UVP laut Händler, sonst geschätzt. Maplus: geschätzt nach einem Händlerpreis ohne MwSt. Preise gelten für die angegebene Packung. Fehlende Produkte laut FIS-Referenz v4.2; ohne belegten Preis bleibt das Feld leer.</p>
+</section>
+
+<section id="wissen">
+<h2>Hintergrundwissen</h2>
+<p class="lead">Maßgeblich ist immer unsere Linie. Abweichende Meinungen stehen als Anmerkung darunter und ändern die Empfehlungen nicht.</p>
+<details><summary>Schneetemperatur</summary><div class="wi"><p>In klaren Nächten kühlt die Schneeoberfläche stark ab und kann deutlich kälter sein als die Luft. Sonne erwärmt sie danach rasch, je nach Hangrichtung sehr unterschiedlich.</p><p>Messen: Thermometer ca. 5 cm in den Schnee neben der Piste stecken und 2 Minuten warten.</p><p><b>Unsere Linie:</b> Ohne Messung schätzt die App den Schnee über den Taupunkt. Dein Messwert hat immer Vorrang. Vola wird nach Lufttemperatur gewertet, Toko und Holmenkol nach Schnee, Swix nach dem Mittel aus beiden.</p><p class="anm"><b>Anmerkung:</b> raceday.ski bezieht alle Wachsbereiche auf die Schneetemperatur, auch bei Swix, und berechnet sie aus Strahlung, Hang und Wetterverlauf. Eigene Angabe zur Genauigkeit: typisch ±1,6 °C.</p></div></details>
+<details><summary>Kunstschnee</summary><div class="wi"><p>Frischer Kunstschnee ist viel dichter und schleift das Wachs schneller ab als Naturschnee. Nach einigen Tagen bis etwa zwei Wochen verhält er sich ähnlicher wie Naturschnee.</p><p><b>Unsere Linie:</b> Die App wertet Wachse mit Molybdän und die für Kunstschnee geeigneten Produkte höher. Die Temperatur bleibt unverändert.</p><p class="anm"><b>Anmerkung:</b> raceday.ski rechnet zusätzlich kälter: 3 °C bei frischem, 1,5 °C bei älterem Kunstschnee. Außerdem immer eine Stahlbürste und eine feinere Struktur.</p></div></details>
+<details><summary>Bügeln</summary><div class="wi"><p>Raucht das Wachs, ist das Eisen zu heiß. Das Eisen immer in Bewegung halten, von der Schaufel zum Ende.</p><p><b>Unsere Linie:</b> Es gelten Verpackung und Hersteller. Bei Swix PS stammen die Werte von raceday.ski und decken sich mit eigenen Aufzeichnungen.</p><p class="anm"><b>Anmerkung:</b> raceday.ski empfiehlt einen einzigen langsamen Durchgang von 15–20 Sekunden für die ganze Skilänge.</p></div></details>
+<details><summary>Auskühlen</summary><div class="wi"><p>Zu frühes Abziehen kostet Haltbarkeit. Bei Raumtemperatur auskühlen lassen, nicht im Freien.</p><p><b>Unsere Linie:</b> Mindestzeiten der Hersteller: Swix 10 min, Toko 1 h, Holmenkol 1–2 h, Vola 2 h.</p><p class="anm"><b>Anmerkung:</b> raceday.ski nennt für alle Marken mindestens 30 Minuten, besser 1 Stunde oder über Nacht.</p></div></details>
+<details><summary>Bürsten</summary><div class="wi"><p>Gleiten soll das Wachs in der Struktur, nicht die Schicht darüber. Deshalb gründlich ausbürsten.</p><p><b>Unsere Linie:</b> Bürsten und Reihenfolge nach Hersteller, wie bei den Arbeitsschritten angegeben.</p><p class="anm"><b>Anmerkung:</b> raceday.ski rät zu 15–20 Zügen je Bürste. Grundwachs unter Rennwachs dort nur abziehen, nicht bürsten.</p></div></details>
+<details><summary>Finish</summary><div class="wi"><p>Ein Finish wirkt vor allem bei feuchtem und nassem Schnee.</p><p><b>Unsere Linie:</b> Im Rennen gehört ein Finish Liquid zum Aufbau, ein Block ist optional.</p><p class="anm"><b>Anmerkung:</b> raceday.ski sieht unter −10 °C bei trockenem Schnee kaum einen Vorteil, auf Kunstschnee dagegen immer.</p></div></details>
+<details><summary>Zwischen zwei Wachsen</summary><div class="wi"><p>Zu weiches Wachs wird von harten Kristallen abgetragen und nimmt Schmutz auf.</p><p><b>Unsere Linie:</b> Die App nimmt den besten Kompromiss über Start, Primary Effect Zone und Ziel. Bei Grenzwerten entscheidet der Gleittest.</p><p class="anm"><b>Anmerkung:</b> raceday.ski rät im Zweifel zum kälteren, härteren Wachs.</p></div></details>
+<p class="small">Quelle der Anmerkungen und eines Teils der Hintergrundinfos: <a href="https://raceday.ski/wissen" target="_blank" rel="noopener">raceday.ski</a>, gelesen am 25.12.2026, in eigenen Worten zusammengefasst.</p>
 </section>
 
 <section id="karte" aria-label="Pistenkarte und Google Maps">
@@ -665,7 +679,8 @@ const P=[];
 const add=o=>P.push(Object.assign({b:'both',t:null,h:null,sn:null,d:all4(.8,.8,.8,.8),st:false,iron:'siehe Verpackung'},o));
 // Basis / Heißwachs
 [['HS5 Türkis',[-18,-10],'160 °C'],['HS6 Blau',[-12,-6],'155 °C'],['HS7 Violett',[-8,-2],'150 °C'],['HS8 Rot',[-4,4],'150 °C'],['HS10 Gelb',[0,10],'150 °C']].forEach(([n,t,i])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' High Speed',L:'base',art:'Heißwachs',t,iron:i+' (Verpackung)',st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.85,.85,.85,.85)}));
-[['PS6 Blau',[-12,-6]],['PS7 Violett',[-8,-2]],['PS8 Rot',[-4,4]],['PS10 Gelb',[0,10]]].forEach(([n,t])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' Performance Speed',L:'base',art:'Heißwachs',t,st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.75,.75,.75,.75),note:'Basiswachs (laut Swix auf Weltcup-Niveau), eher Training'}));
+// Bügeltemperaturen PS laut raceday.ski/wachs/swix (25.12.2026), vom Nutzer mit eigenen Aufzeichnungen bestätigt
+[['PS6 Blau',[-12,-6],'145 °C (143–147 °C)'],['PS7 Violett',[-8,-2],'140 °C (138–142 °C)'],['PS8 Rot',[-4,4],'130 °C (128–132 °C)'],['PS10 Gelb',[0,10],'120 °C (118–122 °C)']].forEach(([n,t,iron])=>add({id:'sw'+n,mk:'Swix',n:'Swix '+n+' Performance Speed',L:'base',art:'Heißwachs',t,iron,st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',steps:S.swixHot,d:all4(.75,.75,.75,.75),note:'Basiswachs (laut Swix auf Weltcup-Niveau), eher Training'}));
 add({id:'swpolar',mk:'Swix',n:'Swix Pro Polar PSP-18',L:'base',art:'Heißwachs',t:[-32,-14],iron:'155 °C (Verpackung)',st:true,cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, Nylon',steps:S.swixHot});
 add({id:'vbhl',mk:'Vola',n:'Vola Base Hard Liquid 250 ml',L:'base',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(1,.9,.35,.25),steps:S.volaBase,brush:'Plexi, Kombibürste Nylon/Rosshaar',cool:'einwirken lassen',note:'laut Vola SL/RS'});
 add({id:'vbml',mk:'Vola',n:'Vola Base Medium Liquid 250 ml',L:'base',art:'Liquid (ohne Bügeleisen)',b:null,st:true,d:all4(.5,.9,.9,.6),steps:S.volaBase,brush:'Plexi, Kombibürste Nylon/Rosshaar',cool:'einwirken lassen',note:'laut Vola RS/SG'});
@@ -738,9 +753,9 @@ const PRICE=(()=>{const V=/^v(LMM|HMM|LM|HM)(Block|Liquid)/,VP={LMBlock:24.5,HMB
   [/^tnf/,'120 g',20,1],[/^tbpblue$/,'120 g',15.95],[/^tbp/,'120 g',16,1],[/^thpuniversal$/,'120 g',79.9],[/^thp/,'120 g',80,1],[/^tjpMid$/,'30 g',140,1],[/^tjp/,'30 g',139.95],[/^tjlWarm$/,'70 ml',130,1],[/^tjl/,'70 ml',129.95],[/^tjb/,'20 g',130,1],[/^tppb$/,'75 g',29.9],
   [/^hffbGreen$/,'150 g',139.95],[/^hffb/,'150 g',120,1],[/^hff21$/,'150 g',60,1],[/^hwc/,'50 ml',130,1],[/^gm/,'75 ml',140,1]];
  return p=>{const m=p.id.match(V);if(m)return{pk:m[2]==='Liquid'?'100 ml':'80 g',v:VP[m[1]+m[2]]};const r=R.find(r=>r[0].test(p.id));return r?{pk:r[1],v:r[2],ca:!!r[3]}:null}})();
-// Lagerartikel, die nicht in der Wachswahl vorkommen (Reiniger, PS5 ohne Temperaturangabe)
+// Lagerartikel, die nicht in der Wachswahl vorkommen (Reiniger, PS5)
 const EXTRA=[
- {id:'xps5',mk:'Swix',n:'Swix PS5 Performance Speed',art:'Heißwachs',pr:{pk:'180 g',v:27}},
+ {id:'xps5',mk:'Swix',n:'Swix PS5 Performance Speed',art:'Heißwachs',t:[-18,-10],iron:'150 °C (148–152 °C)',cool:'mind. 10 min abkühlen',brush:'Bronze/Stahl, blaue Nylon-Polierbürste',pr:{pk:'180 g',v:27}},
  {id:'xi84',mk:'Swix',n:'Swix Glide Wax Cleaner',art:'Reiniger',pr:{pk:'500 ml',v:50}},
  {id:'xfl',mk:'Swix',n:'Swix Cleaner für Fluorwachse (Pumpspray)',art:'Reiniger',pr:{pk:'–',v:25,ca:true}},
  {id:'xi94',mk:'Swix',n:'Swix World Cup Pro Cleaner I94',art:'Reiniger',pr:{pk:'250 ml',v:27}},
@@ -787,8 +802,8 @@ function notePez(){const v=venue(),x=pezAuto(v),man=PZO[v.id]!=null;
 const pid=id=>P.find(p=>p.id===id)||EXTRA.find(p=>p.id===id);
 const nl=(mk,n,pk,v)=>({id:'n-'+n,mk,n,pr:{pk,v,ca:true}});
 const SERVICE=g=>[
- {mk:'Swix',n:'Swix: PS10, dann PS6',use:['xi84','swPS10 Gelb','swPS6 Blau'].map(pid),dur:g?'grobe Struktur: PS6 bei ca. 160 °C':'1× weich, mind. 2× PS6; für kalte Bedingungen mehrere Male mehr',
-  ol:['Belagshärchen mit Fibertex fein T266 entfernen, dann ovale Stahlbürste T179O','Gleitzone mit Glide Wax Cleaner auf Fiberlene abwischen','Feine Stahlbürste vor und zurück, abwischen, 5–10 min trocknen, kräftig ausbürsten',...(g?['PS6 bei ca. 160 °C einbügeln, auskühlen, abziehen, bürsten']:['PS10 (oder BP99) bei ca. 120 °C einbügeln','Mind. 10 min auskühlen, besser über Nacht, abziehen, 5–10 Züge bürsten','PS6 bei ca. 140 °C: 3× überbügeln ohne Abziehen, dann auskühlen, abziehen, bürsten','Den PS6-Schritt mind. 1× wiederholen'])],note:'Swix nennt nicht, ob der Ablauf für Alpin oder Langlauf gilt.'},
+ {mk:'Swix',n:'Swix: PS10, dann PS6',use:['xi84','swPS10 Gelb','swPS6 Blau'].map(pid),dur:g?'grobe Struktur: PS6 bei 145 °C':'1× weich, mind. 2× PS6; für kalte Bedingungen mehrere Male mehr',
+  ol:['Belagshärchen mit Fibertex fein T266 entfernen, dann ovale Stahlbürste T179O','Gleitzone mit Glide Wax Cleaner auf Fiberlene abwischen','Feine Stahlbürste vor und zurück, abwischen, 5–10 min trocknen, kräftig ausbürsten',...(g?['PS6 bei 145 °C (143–147 °C) einbügeln, auskühlen, abziehen, bürsten']:['PS10 (oder BP99) bei 120 °C (118–122 °C) einbügeln','Mind. 10 min auskühlen, besser über Nacht, abziehen, 5–10 Züge bürsten','PS6 bei 145 °C (143–147 °C): 3× überbügeln ohne Abziehen, dann auskühlen, abziehen, bürsten','Den PS6-Schritt mind. 1× wiederholen'])],note:'Swix nennt nicht, ob der Ablauf für Alpin oder Langlauf gilt. Anmerkung: Im Swix-Ablauf stehen für PS6 ca. 140 °C, bei grober Struktur ca. 160 °C.'},
  {mk:'Vola',n:'Vola: R021 und harte Base',use:[pid('xr21'),pid('vbh')],alt:'MX901 aus dem Lager: laut Vola zum Imprägnieren neuer Ski, Bügeltemperatur 115 °C (Verpackung).',dur:'3–4 Blöcke zu je ca. 4 Wachsgängen',
   ol:['R021 mehrmals einbügeln (110 °C laut Packung im Vola-Video, eigene Packung prüfen) und jeweils warm abziehen','3–4× R021 einbügeln','1× harte Base einbügeln','Mehrere Stunden auskühlen, abziehen','Den ganzen Block 3–4× wiederholen'],note:'Ablauf aus dem Vola-Handbuch 2006/07.'},
  {mk:'Vola',n:'Vola: MX901 zum Imprägnieren',use:[pid('xr21'),pid('vmx901')],dur:'keine Herstellerangabe zur Anzahl',
