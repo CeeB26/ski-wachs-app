@@ -134,7 +134,8 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 details>summary::before{content:"▸";margin-right:8px}details[open]>summary::before{content:"▾"}
 .inv input{width:5.2em;min-height:30px;margin:0;padding:2px 6px;font-size:13px;appearance:textfield;-moz-appearance:textfield}
 .inv input::-webkit-inner-spin-button,.inv input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.inv td{vertical-align:middle}.inv td:first-child{font-size:18px;line-height:1.35}.inv td:first-child .small{font-size:15px}.inv td:first-child .tag{font-size:13px}
+.inv td{vertical-align:middle}.inv td:first-child{font-size:21px;line-height:1.3}.inv td:first-child .small{font-size:16px}.inv td:first-child .tag{font-size:14px}
+.inv .pz{display:flex;align-items:center;justify-content:flex-end;gap:5px}.inv .pz+.pz{margin-top:4px}.inv .pz span{color:var(--mut)}
 .inv th:not(:first-child):not([colspan]),.inv td.n{width:1%;font-size:12px;text-align:right}
 .inv td.n{white-space:nowrap}
 .inv .mkh th{font:700 22px/1.2 "Barlow Condensed",sans-serif;color:var(--ink);padding-top:20px;border-bottom:3px solid var(--mc);text-transform:none;letter-spacing:0}
@@ -149,7 +150,7 @@ details>summary::before{content:"▸";margin-right:8px}details[open]>summary::be
 .leg.miss:not(.teil){background-image:repeating-linear-gradient(135deg,light-dark(#c8102e66,#ff6b7d66) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(45deg,light-dark(#c8102e66,#ff6b7d66) 0 1.5px,transparent 1.5px 8px)}
 .tag.weg{background:#fff;color:#c8102e;border:1.5px solid #c8102e;font-weight:600}
 #inv.nurlager .miss,#inv.nurlager .sub{display:none}
-@media(max-width:600px){.inv input{width:4.1em;padding:2px 4px;font-size:12px}.inv th,.inv td{padding:7px 3px}.inv td:first-child{font-size:17px}.inv td:first-child .small{font-size:14px}.inv th:not(:first-child):not([colspan]),.inv td.n{font-size:11px}}
+@media(max-width:600px){.inv input{width:4.1em;padding:2px 4px;font-size:12px}.inv th,.inv td{padding:7px 3px}.inv td:first-child{font-size:20px}.inv td:first-child .small{font-size:15px}.inv th:not(:first-child):not([colspan]),.inv td.n{font-size:11px}}
 @media(pointer:coarse){.inv input:focus{font-size:16px}}
 .wf{font-weight:600}
 .wf.blau{color:light-dark(#1a4fb5,#82b4ff)}.wf.rot{color:light-dark(#b01028,#ff8f8f)}.wf.violett{color:light-dark(#7429ad,#d2a0ff)}.wf.gelb{color:light-dark(#ffdd00,#ffe600);background:light-dark(#1b2730,transparent);box-shadow:0 0 0 3px light-dark(#1b2730,transparent);border-radius:2px;margin:0 3px}.wf.tuerkis{color:light-dark(#00646e,#4fd6de)}.wf.gruen{color:light-dark(#17693a,#6fd898)}
@@ -1082,10 +1083,10 @@ function drawService(){
 }
 function drawInv(force){
  if(!force&&$('inv').contains(document.activeElement))return;if(document.activeElement!==$('rab'))$('rab').value=RAB;
- const row=(p,cl)=>{const x=priceOf(p),c=(k,v,ca)=>`<td class="n">${ca?'ca. ':''}<input type="number" min="0" step="0.01" inputmode="decimal" data-id="${esc(p.id)}" data-k="${k}" value="${v==null?'':v.toFixed(2)}" aria-label="${k==='evp'?'EVP':'Händler-EK'} ${esc(p.n)}"> €</td>`;
-  return `<tr${cl?` class="${cl}"`:''}><td><span class="mk" style="background:${MK[p.mk]}"></span>${farbName(p.n)}${cl?' <span class="tag weg">fehlt</span>':''}<br><span class="small">${esc(p.art)}${x.pk==='–'?'':' · '+x.pk}${p.stn?' · '+esc(p.stn):''}</span></td>${c('evp',x.evp,x.evpCa)}${c('ek',x.ek,x.ekCa)}</tr>`};
- $('inv').innerHTML='<thead><tr><th>Produkt / Packung</th><th>EVP inkl. MwSt.</th><th>Händler-EK netto</th></tr></thead><tbody>'+lagerGruppen().map(g=>{const alle=[...g.da,...g.weg].flat(),n=alle.filter(g.has).length;
-  return `<tr class="mkh${n?'':' leer'}" style="--mc:${MK[g.mk]}"><th colspan="3" scope="colgroup">${g.mk}<span class="small">${n} im Lager · ${alle.length-n} fehlen</span></th></tr>`+g.da.flat().map(p=>row(p,g.has(p)?'':'miss teil')).join('')+(g.weg.length?'<tr class="sub"><th colspan="3">Ganze Serie fehlt</th></tr>'+g.weg.flat().map(p=>row(p,'miss')).join(''):'')}).join('')+'</tbody>';
+ const row=(p,cl)=>{const x=priceOf(p),c=(k,v,ca)=>`<div class="pz"><span>${k==='evp'?'EVP':'EK'}${ca?' ca.':''}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-id="${esc(p.id)}" data-k="${k}" value="${v==null?'':v.toFixed(2)}" aria-label="${k==='evp'?'EVP':'Händler-EK'} ${esc(p.n)}"> €</div>`;
+  return `<tr${cl?` class="${cl}"`:''}><td><span class="mk" style="background:${MK[p.mk]}"></span>${farbName(p.n)}${cl?' <span class="tag weg">fehlt</span>':''}<br><span class="small">${esc(p.art)}${x.pk==='–'?'':' · '+x.pk}${p.stn?' · '+esc(p.stn):''}</span></td><td class="n">${c('evp',x.evp,x.evpCa)}${c('ek',x.ek,x.ekCa)}</td></tr>`};
+ $('inv').innerHTML='<thead><tr><th>Produkt / Packung</th><th>EVP inkl. MwSt.<br>Händler-EK netto</th></tr></thead><tbody>'+lagerGruppen().map(g=>{const alle=[...g.da,...g.weg].flat(),n=alle.filter(g.has).length;
+  return `<tr class="mkh${n?'':' leer'}" style="--mc:${MK[g.mk]}"><th colspan="2" scope="colgroup">${g.mk}<span class="small">${n} im Lager · ${alle.length-n} fehlen</span></th></tr>`+g.da.flat().map(p=>row(p,g.has(p)?'':'miss teil')).join('')+(g.weg.length?'<tr class="sub"><th colspan="2">Ganze Serie fehlt</th></tr>'+g.weg.flat().map(p=>row(p,'miss')).join(''):'')}).join('')+'</tbody>';
  $('inv').classList.toggle('nurlager',!$('mzeig').checked);
 }
 
