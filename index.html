@@ -254,14 +254,14 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
  <p class="small" id="rnote" style="grid-column:1/-1;margin:0"></p>
  <div data-race><label for="race" id="racelab">Rennen / Ausschreibung</label><input id="race" placeholder="z. B. FIS RS Damen"></div>
  <div><label for="date" id="dlab">Renndatum</label><input type="date" id="date"></div>
- <div><label for="time" id="tlab">Startzeit (Lauf 1)</label><input type="time" id="time" value="10:00" step="300"></div>
+ <div id="twrap"><label for="time" id="tlab">Startzeit (Lauf 1)</label><input type="time" id="time" value="10:00" step="300"></div>
  <div data-race data-voll><label for="bib">Startnummer (wenn Startliste da)</label><input type="number" id="bib" min="1" inputmode="numeric" placeholder="optional"></div>
  <div data-race data-voll><label for="intv">Startintervall (Sekunden)</label><input type="number" id="intv" min="0" inputmode="numeric" placeholder="z. B. 60"></div>
  <div id="t2wrap" data-voll><label for="time2">Startzeit Lauf 2</label><input type="time" id="time2" value="13:00" step="300"></div>
  <div id="vwrap"><label for="venue">Skiort / Piste</label><select id="venue"></select></div>
- <div><label for="hs">Starthöhe (m)</label><input type="number" id="hs" inputmode="numeric"></div>
+ <div data-voll><label for="hs">Starthöhe (m)</label><input type="number" id="hs" inputmode="numeric"></div>
  <div data-voll><label for="hp">Primary Effect Zone (m)</label><input type="number" id="hp" inputmode="numeric"></div>
- <div><label for="hz">Zielhöhe (m)</label><input type="number" id="hz" inputmode="numeric"></div>
+ <div data-voll><label for="hz">Zielhöhe (m)</label><input type="number" id="hz" inputmode="numeric"></div>
 </div>
 <div data-voll style="margin-top:12px"><label>Disziplin</label>
  <div class="seg" id="disc">
@@ -955,14 +955,15 @@ function restore(){let o={};try{o=JSON.parse(localStorage.getItem('rw-state')||'
 function fillVenues(){const cur=$('venue').value;$('venue').innerHTML=(own.length?'<optgroup label="Eigene Pisten">'+own.map(v=>`<option value="${esc(v.id)}">${esc(v.n)}</option>`).join('')+'</optgroup>':'')+'<optgroup label="Vorlagen (Richtwerte)">'+PRESET.map(v=>`<option value="${v.id}">${esc(v.n)}</option>`).join('')+'</optgroup>';if(cur&&allV().some(v=>v.id===cur))$('venue').value=cur}
 const venue=()=>allV().find(v=>v.id===$('venue').value)||PRESET[0];
 function applyVenue(){const v=venue();$('hs').value=v.hs;$('hz').value=v.hz;$('inj').checked=!!v.inj;$('cam').checked=false;clearOV();HALL=null;setPez();noteVenue()}
-function noteVenue(){const v=venue();$('vnote').textContent=(v.indoor?'Skihalle: Es zählt das Hallenklima, nicht das Wetter draußen – Luft- und Schneetemperatur und Luftfeuchte vor Ort messen und unter „Override Weather Data“ eintragen. · ':'')+(own.includes(v)?'Eigene Piste':'Vorlage – Höhen sind Richtwerte, mit dem FIS-Programm prüfen')+(v.src?' ('+v.src+')':'')+` · ${v.lat.toFixed(3)}, ${v.lon.toFixed(3)} · Höhendifferenz ${(num('hs')??0)-(num('hz')??0)} m`;
+function noteVenue(){const v=venue();$('vnote').textContent=(v.indoor?'Skihalle: Es zählt das Hallenklima, nicht das Wetter draußen – Luft- und Schneetemperatur und Luftfeuchte vor Ort messen und unter „Override Weather Data“ eintragen. · ':'')+(own.includes(v)?'Eigene Piste':einf()?'Vorlage':'Vorlage – Höhen sind Richtwerte, mit dem FIS-Programm prüfen')+(v.src?' ('+v.src+')':'')+` · ${v.lat.toFixed(3)}, ${v.lon.toFixed(3)}${einf()?'':` · Höhendifferenz ${(num('hs')??0)-(num('hz')??0)} m`}`;
  $('delp').hidden=!own.includes(v)}
 function setDisc(d){disc=d;document.querySelectorAll('#disc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));$('t2wrap').hidden=area!=='race'||!(d==='SL'||d==='RS')}
 function setArea(a){area=a;const sv=a==='service',rc=a==='race',wi=a==='wissen',la=a==='lager';document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));
  $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','karte','pistenplan'].forEach(i=>$(i).hidden=sv||wi||la);$('lager').hidden=!la;$('mkwrap').hidden=wi||la;$('wissen').hidden=!wi;
  document.querySelectorAll('[data-race]').forEach(e=>e.hidden=!rc);$('eh2').textContent=rc?'Renntag':'Trainingstag';$('dlab').textContent=rc?'Renndatum':'Datum';$('tlab').textContent=rc?'Startzeit (Lauf 1)':'Trainingsbeginn';
  if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);setWahl(wahl);mapKey='';zeigSimple()}
-function zeigSimple(){document.body.classList.toggle('simple',einf());$('smode').setAttribute('aria-pressed',SIMPLE);
+function zeigSimple(){document.body.classList.toggle('simple',einf());$('smode').setAttribute('aria-pressed',SIMPLE);$('twrap').hidden=einf()&&area==='training';
+ if(einf()){const v=venue();if(num('hs')==null)$('hs').value=v.hs;if(num('hz')==null)$('hz').value=v.hz}
  $('smtxt').textContent=SIMPLE?'Aktiv: Gebiet und Datum wählen, die Temperatur wird automatisch geladen. Disziplin, Schneeart und Luftfeuchte werden nicht bewertet.':'Schnelle Auswahl nur nach der Temperatur im Gebiet.'}
 // Im Simple Mode das Wetter selbst laden, je Piste, Höhe und Datum einmal
 function autoWX(){if(!einf()){clearTimeout(autoT);autoK='';return}if(WX||venue().indoor&&HALL){autoK='';return}
@@ -1104,9 +1105,9 @@ const openD=new Set();
 function render(){
  save();drawMakers();drawInv();if(area==='wissen'||area==='lager')return;if(area==='service'){drawService();return}autoWX();noteVenue();notePez();if(!einf())try{drawMap()}catch(e){}if(!einf()&&typeof drawPlan==='function')drawPlan().catch(()=>{});const K=conditions();const {w,h,st,pts,cs,cs2}=K;drawOverride(K);const CP=pts[1].c,E=einf(),passt=E?'Temperatur passt':'passt für alle';
  // Bedingungen
- $('wlead').textContent=w?`${WX.v} · ${WX.date.split('-').reverse().join('.')} · Start ${WX.hs} m / Ziel ${WX.hz} m · ${w.fw>1?'gewichteter ':''}Median aus ${vals(WX.jz,'temperature_2m',w.i).length} Modellen (${REG?'globale + Regionalmodelle '+REG:'globale Modelle'}) · ${effTime()!==$('time').value?`deine Startzeit ca. ${effTime()} (Rennbeginn ${$('time').value}, Startnummer ${num('bib')}, ${num('intv')} s Intervall)`:TRAIN()?`Trainingsbeginn ${$('time').value}`:`Rennbeginn ${$('time').value}${num('bib')||E?'':' – Startnummer eintragen, sobald die Startliste da ist (meist am Vorabend)'}`}`:'Noch kein Wetter geladen. Ohne Prognose rechnet die App nur mit deinen Messwerten.';
+ $('wlead').textContent=w?`${WX.v} · ${WX.date.split('-').reverse().join('.')} · ${E?'':`Start ${WX.hs} m / Ziel ${WX.hz} m · `}${w.fw>1?'gewichteter ':''}Median aus ${vals(WX.jz,'temperature_2m',w.i).length} Modellen (${REG?'globale + Regionalmodelle '+REG:'globale Modelle'}) · ${effTime()!==$('time').value?`deine Startzeit ca. ${effTime()} (Rennbeginn ${$('time').value}, Startnummer ${num('bib')}, ${num('intv')} s Intervall)`:TRAIN()?`${E?'gerechnet für':'Trainingsbeginn'} ${$('time').value}${E?' Uhr':''}`:`Rennbeginn ${$('time').value}${num('bib')||E?'':' – Startnummer eintragen, sobald die Startliste da ist (meist am Vorabend)'}`}`:'Noch kein Wetter geladen. Ohne Prognose rechnet die App nur mit deinen Messwerten.';
  const kk=[];
- if(w&&E)kk.push([sgn(w.airS)+' °C','Luft am Start'],[sgn(w.pt.P.air)+' °C','Luft Primary Effect Zone (zählt)'],[sgn(w.airZ)+' °C','Luft im Ziel'],['ca. '+sgn(w.pt.P.snow)+' °C','Schnee Primary Effect Zone (zählt)']);
+ if(w&&E)kk.push([sgn(w.airS)+' °C','Luft am Start'],[sgn(w.pt.P.air)+' °C','Luft auf der Piste (zählt)'],[sgn(w.airZ)+' °C','Luft im Ziel'],['ca. '+sgn(w.pt.P.snow)+' °C','Schnee auf der Piste (zählt)']);
  else if(w){kk.push([sgn(w.airS)+' °C','Luft am Start'],[sgn(w.pt.P.air)+' °C','Luft Primary Effect Zone'],[sgn(w.airZ)+' °C','Luft im Ziel'],[w.rh==null?'–':Math.round(w.rh)+' %','Luftfeuchte'],['ca. '+sgn(w.pt.P.snow)+' °C','Schnee Primary Effect Zone (Taupunkt)'],[w.fl==null?'–':Math.round(w.fl)+' m','Nullgradgrenze'],[w.wind==null?'–':Math.round(w.wind)+' km/h','Wind am Start'])}
  if(!E)kk.push([SN[K.type],($('lsn').value?'Schneeart (beobachtet)':'Schneeart (abgeleitet)')],['Stufe '+CP.step,'Vola-Feuchtestufe Primary Effect Zone']);
  let cond=kk.map(([b,s])=>`<div class="k"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
