@@ -328,7 +328,7 @@ header .wrap{width:100%}.brand{width:fit-content;max-width:100%}.brand .by{text-
 <div class="plan" id="plan"></div>
 </section>
 
-<section id="lager">
+<section id="lager" hidden>
 <h2>Lager mit Preisangaben</h2>
 <label class="chk"><input type="checkbox" id="pzeig" autocomplete="off" aria-controls="preise inv"> Preisliste anzeigen</label>
 <p class="lead" style="margin-top:8px">Lagerstand 23.12.2026. Tippe auf ein Produkt für eine Kurzbeschreibung. Fehlende Produkte sind grau hinterlegt.</p>
@@ -947,7 +947,7 @@ function noteVenue(){const v=venue();$('vnote').textContent=(v.indoor?'Skihalle:
  $('delp').hidden=!own.includes(v)}
 function setDisc(d){disc=d;document.querySelectorAll('#disc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));$('t2wrap').hidden=area!=='race'||!(d==='SL'||d==='RS')}
 function setArea(a){area=a;const sv=a==='service',rc=a==='race',wi=a==='wissen',la=a==='lager';document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));
- $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','karte','pistenplan'].forEach(i=>$(i).hidden=sv||wi||la);$('lager').hidden=wi;$('mkwrap').hidden=wi||la;$('wissen').hidden=!wi;
+ $('service').hidden=!sv;['eingabe','wetter','override','ergebnis','punkte','praep','karte','pistenplan'].forEach(i=>$(i).hidden=sv||wi||la);$('lager').hidden=!la;$('mkwrap').hidden=wi||la;$('wissen').hidden=!wi;
  document.querySelectorAll('[data-race]').forEach(e=>e.hidden=!rc);$('eh2').textContent=rc?'Renntag':'Trainingstag';$('dlab').textContent=rc?'Renndatum':'Datum';$('tlab').textContent=rc?'Startzeit (Lauf 1)':'Trainingsbeginn';
  if(rc&&!$('rsel').value)$('rnote').textContent='';setDisc(disc);setWahl(wahl);mapKey='';}
 // Race Day Preparation: Rennen aus der Ausschreibung wählen oder nur Piste und eigene Angaben
