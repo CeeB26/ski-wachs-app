@@ -101,6 +101,7 @@ dialog::backdrop{background:#0008}
 .lbl{font:600 13px Barlow,sans-serif;background:#fff;color:#0e1a24;border:0;box-shadow:0 1px 4px #0004}
 .dif{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;flex:none}
 footer{padding:20px 0 40px;font-size:13px;color:var(--mut)}
+#zmenu{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;min-height:48px;padding:10px 18px;border:2px solid #fff;border-radius:999px;background:#c8102e;color:#fff;font:700 19px/1.1 "Barlow Condensed",sans-serif;box-shadow:0 4px 16px #000a;cursor:pointer}#zmenu[hidden]{display:none}#zmenu:focus-visible{outline:3px solid #9cc7ff;outline-offset:3px}#mkwrap,#lager,#wissen,#area{scroll-margin-top:14px}@media print{#zmenu{display:none}}
 @media(prefers-reduced-motion:no-preference){.opt,.step{transition:border-color .2s}}
 @media(max-width:600px){table{font-size:13px}.hr{grid-template-columns:4.6em minmax(0,1fr) 4.2em 3.4em;font-size:13px}}
 .areas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:4px}
@@ -425,6 +426,7 @@ Wachsdaten: Skiwachs-Referenz Alpin (FIS) v4.2 von C. Bernhard – nur Herstelle
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<button type="button" id="zmenu" hidden>↑ Hauptmenü</button>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1555,7 +1557,12 @@ $('load').addEventListener('click',loadWX);
 ['hs','hz','date'].forEach(i=>$(i).addEventListener('change',()=>{if(WX)WX=null;if(i==='date')clearOV();else setPez();render()}));
 $('hp').addEventListener('change',()=>{const v=venue(),x=num('hp'),hs=num('hs'),hz=num('hz');if(x==null)delete PZO[v.id];else PZO[v.id]=hs!=null&&hz!=null?Math.max(Math.min(hs,hz),Math.min(Math.max(hs,hz),x)):x;lsSet('rw-pez',PZO);setPez();render()});
 document.querySelectorAll('#wahl button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.w===wahl)return;setWahl(b.dataset.w);if($('rsel').value){$('rsel').value='';$('rnote').textContent='';$('race').value='';$('bib').value=''}render()}));
-document.querySelectorAll('#area button').forEach(b=>b.addEventListener('click',()=>{setArea(b.dataset.a);render()}));
+document.querySelectorAll('#area button').forEach(b=>b.addEventListener('click',()=>{setArea(b.dataset.a);render();springe({wissen:'wissen',lager:'lager'}[b.dataset.a]||'mkwrap')}));
+// Nach der Menüwahl zur Eingabe springen, mit „Hauptmenü“ wieder zurück
+function springe(i){$(i).scrollIntoView({block:'start'});zmenu()}
+function zmenu(){$('zmenu').hidden=$('area').getBoundingClientRect().bottom>0}
+$('zmenu').addEventListener('click',()=>{springe('area');document.querySelector('#area [aria-pressed=true]')?.focus({preventScroll:true})});
+addEventListener('scroll',zmenu,{passive:true});addEventListener('resize',zmenu);
 document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
 $('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
 ['pzeig','ozeig'].forEach(i=>$(i).addEventListener('change',()=>{showPr();save()}));
