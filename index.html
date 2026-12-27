@@ -179,7 +179,7 @@ details>summary::before{content:"▸";margin-right:8px}details[open]>summary::be
 #inv.nurlager .kbm{display:none}
 .inv .mf{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}.inv .pf{margin:0}.inv .pf img{display:block;width:120px;height:120px;background:#fff;border:1px solid var(--line);border-radius:6px}.inv .pf figcaption{font-size:12px;line-height:1.3;color:var(--mut);margin-top:3px}@media(max-width:600px){.inv .mf{grid-template-columns:84px minmax(0,1fr);gap:10px}.inv .pf img{width:84px;height:84px}}
 #inv.ohnepreis td.n,#inv.ohnepreis thead th:nth-child(2){display:none}
-#inv.nurlager .leer{display:none}
+#inv.nurlager .leer,#inv.nurlager .fehl,#lager:has(#mzeig:not(:checked)) .fehl{display:none}
 #inv.nurlager .miss,#inv.nurlager .sub{display:none}
 @media(max-width:600px){.inv input{width:4.1em;padding:2px 4px;font-size:12px}.inv th,.inv td{padding:7px 3px}.inv td:first-child{font-size:20px}.inv td:first-child .small{font-size:15px}.inv th:not(:first-child):not([colspan]),.inv td.n{font-size:11px}}
 @media(pointer:coarse){.inv input:focus{font-size:16px}}
@@ -233,7 +233,7 @@ header{position:relative}
 <body>
 <header><div class="wrap">
 <div class="brand"><h1>Alpine Waxing Selection APP</h1><div class="by">by The Masters Squad</div></div>
-<p>Race Day Tuning, Training Ski Service oder Post Base Tuning Service wählen – daraus das passende fluorfreie Wachs aus Wissensbank und Lager, mit Arbeitsschritten.</p>
+<p>Race Day Tuning, Training &amp; All Day Tuning oder Post Base Tuning Service wählen – daraus das passende fluorfreie Wachs aus Wissensbank und Lager, mit Arbeitsschritten.</p>
 </div>
 <div class="stil" id="stil" role="group" aria-label="Bildstil"><button type="button" data-stil="real" aria-pressed="true">Realshit pics</button><button type="button" data-stil="comic" aria-pressed="false">Comic Style</button></div>
 </header>
@@ -249,7 +249,7 @@ B.forEach(b=>b.addEventListener('click',()=>{setze(b.dataset.stil);try{localStor
 <h2>Choose your Mission</h2>
 <div class="areas" id="area">
  <button type="button" data-a="race"><b>Race Day Tuning</b><span>Mit Skigebiet, Rennen und Wetter</span></button>
- <button type="button" data-a="training"><b>Training Ski Service</b><span>Mit Skigebiet und Wetter, Trainingswachs</span></button>
+ <button type="button" data-a="training"><b>Training &amp; All Day Tuning</b><span>Mit Skigebiet und Wetter, Trainingswachs</span></button>
  <button type="button" data-a="service"><b>Post Base Tuning Service</b></button>
  <button type="button" data-a="lager"><b><i class="nc">The Storage</i><i class="nr">Das Lager</i></b></button>
  <button type="button" data-a="wissen"><b>Background Knowledge</b></button>
@@ -369,13 +369,13 @@ B.forEach(b=>b.addEventListener('click',()=>{setze(b.dataset.stil);try{localStor
 <section id="lager" hidden>
 <h2><i class="nc">The Storage</i><i class="nr">Das Lager</i> – mit Preisangaben</h2>
 <label class="chk"><input type="checkbox" id="pzeig" autocomplete="off" aria-controls="preise inv"> Preisliste anzeigen</label>
-<p class="lead" style="margin-top:8px">Lagerstand 23.12.2026. Tippe auf ein Produkt für eine Kurzbeschreibung. Fehlende Produkte sind grau hinterlegt.</p>
+<p class="lead" style="margin-top:8px">Lagerstand 23.12.2026. Tippe auf ein Produkt für eine Kurzbeschreibung.<span class="fehl"> Fehlende Produkte sind grau hinterlegt.</span></p>
 <div id="preise" hidden>
 <p class="lead">EVP inkl. MwSt., Händler-EK netto ohne MwSt. „ca.“ = geschätzt. Trägst du einen echten Preis ein, bleibt er auf diesem Gerät gespeichert; Feld leeren stellt den Vorschlag wieder her.</p>
 <div class="row" style="margin:0 0 10px"><label for="rab" style="margin:0">Händlerrabatt für den geschätzten EK (%)</label><input type="number" id="rab" min="0" max="90" step="1" inputmode="numeric" style="width:6em;margin:0"><span class="small">EK ca. = EVP ohne 20 % MwSt., minus Rabatt</span></div>
 </div>
-<p class="small" style="margin:0 0 8px"><span class="leg miss teil"></span>fehlt, Serie sonst im Lager &nbsp; <span class="leg miss"></span>komplette Serie fehlt (am Ende des Herstellers)</p>
-<label class="chk" style="margin-bottom:8px"><input type="checkbox" id="mzeig" checked aria-controls="inv"> Fehlende Produkte anzeigen</label>
+<p class="small fehl" style="margin:0 0 8px"><span class="leg miss teil"></span>fehlt, Serie sonst im Lager &nbsp; <span class="leg miss"></span>komplette Serie fehlt (am Ende des Herstellers)</p>
+<label class="chk" style="margin-bottom:8px"><input type="checkbox" id="mzeig" autocomplete="off" aria-controls="inv"> Auch fehlende Produkte anzeigen</label>
 <div class="scroll"><table class="inv ohnepreis" id="inv"></table></div>
 <p class="small" id="pquell" hidden>Preisquellen (24.12.2026): Swix und Vola laut Hersteller-Shop. Toko und Holmenkol: UVP laut Händler, sonst geschätzt. Maplus: geschätzt nach einem Händlerpreis ohne MwSt. Preise gelten für die angegebene Packung. Fehlende Produkte laut FIS-Referenz v4.2; ohne belegten Preis bleibt das Feld leer.</p>
 </section>
@@ -848,7 +848,7 @@ add({id:'vmx901l',mk:'Vola',n:'Vola Premium Base MX901 Liquid 250 ml',L:'none',t
 add({id:'tppb',mk:'Toko',n:'Toko Performance Paste Black',L:'none',trL:'trfin',art:'Paste (fest, kalt)',b:'snow',t:[-30,0],st:true,d:all4(.8,.8,.8,.8),steps:['Mit Schwamm oder Polishing Cloth auftragen','Ca. 15 min trocknen lassen','Mit Thermo Cork einpolieren','Mit Base Brush Copper ausbürsten'],cool:'ca. 15 min',brush:'Schwamm / Polishing Cloth, Thermo Cork, Kupfer',when:'am Trainingstag',note:'Training, ideal auf Kunstschnee und verschmutztem Schnee · laut Dose: Schnee 0/−30 °C, Luft +10/−30 °C, Alpin/Nordisch/Board, fluorfrei'});
 P.forEach(p=>{if(/^swPS/.test(p.id)||/^tbp/.test(p.id)||p.id==='vmxebR')p.trL='trbase';if(/^vmxe(Blau|Violett|Rot)$/.test(p.id)){p.trL='trfin';p.when='am Trainingstag'}});
 let area='race';const TRAIN=()=>area==='training';
-// Simple Mode (Race Day Tuning und Training Ski Service): Auswahl nur nach der Temperatur im Gebiet
+// Simple Mode (Race Day Tuning und Training &amp; All Day Tuning): Auswahl nur nach der Temperatur im Gebiet
 let SIMPLE=false,autoK='',autoT=0;const einf=()=>SIMPLE&&(area==='race'||area==='training');
 /* ---------- Hersteller: beim Öffnen immer alle aktiv ---------- */
 const MKOFF=new Set();
@@ -1000,7 +1000,7 @@ const zeit=()=>einf()?'10:00':$('time').value||'10:00';
 const effTime=()=>{const t=zeit(),b=num('bib'),s=num('intv');if(!b||!s||area!=='race'||einf())return t;const [h,m]=t.split(':').map(Number);const x=h*60+m+Math.round((b-1)*s/60);return `${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const PTS=[['S','Start'],['P','Primary Effect Zone'],['Z','Ziel']],OV=PTS.flatMap(([k])=>['o'+k+'a','o'+k+'s','o'+k+'h']);
 $('mps').innerHTML=PTS.map(([k,n])=>`<div class="mp"><h3>${n} <small id="hh${k}"></small></h3>`+[['a','Lufttemperatur (°C)','0.1'],['s','Schneetemperatur (°C)','0.1'],['h','Luftfeuchte (%)','1']].map(([f,l,st])=>`<div class="mf"><div><label for="o${k}${f}">${l}</label><input type="number" id="o${k}${f}" step="${st}"${f==='h'?' min="0" max="100"':f==='s'?' max="0"':''} inputmode="${f==='h'?'numeric':'text'}" placeholder="Prognose"></div><div class="fc" id="f${k}${f}"></div></div>`).join('')+'</div>').join('');
-const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ozeig','mzeig',...OV];
+const ids=['race','date','time','bib','intv','time2','venue','hs','hz','inj','cam','lst','lsn','ozeig',...OV];
 const showPr=()=>{const pz=$('pzeig').checked;$('preise').hidden=$('pquell').hidden=!pz;$('inv').classList.toggle('ohnepreis',!pz);$('ovein').hidden=!$('ozeig').checked};
 const clearOV=()=>{OV.forEach(i=>$(i).value='');$('lst').value='';$('lsn').value=''};
 let HALL=null,struk='mittel',wahl='aus';
@@ -1290,7 +1290,7 @@ function drawInv(force){
   const k=kurzHtml(p),auf=k&&offenKB.has(p.id);
   return `<tr${cl?` class="${cl}"`:''}><td>${k?`<button type="button" class="kbn" data-kb="${esc(p.id)}" aria-expanded="${!!auf}">`:''}<span class="mk" style="background:${MK[p.mk]}"></span>${farbName(p.n)}${cl?' <span class="tag weg">fehlt</span>':''}${k?`<i aria-hidden="true">${auf?'▾':'▸'}</i>`:''}<br><span class="small">${esc(p.art)}${x.pk==='–'?'':' · '+x.pk}${p.stn?' · '+esc(p.stn):''}</span>${k?'</button>':''}</td><td class="n">${c('evp',x.evp,x.evpCa)}${c('ek',x.ek,x.ekCa)}</td></tr>${auf?`<tr class="kb${cl?' kbm':''}" style="--mc:${MK[p.mk]}"><td colspan="2">${fotoHtml(p)?`<div class="mf">${fotoHtml(p)}<div>${kurzHtml(p)}</div></div>`:kurzHtml(p)}</td></tr>`:''}`};
  $('inv').innerHTML='<thead><tr><th>Produkt / Packung</th><th>EVP inkl. MwSt.<br>Händler-EK netto</th></tr></thead><tbody>'+lagerGruppen().map(g=>{const alle=[...g.da,...g.weg].flat(),n=alle.filter(g.has).length;
-  return `<tr class="mkh${n?'':' leer'}" style="--mc:${MK[g.mk]}"><th colspan="2" scope="colgroup">${n?'':`<button type="button" data-mk="${g.mk}" aria-expanded="${offenMK.has(g.mk)}">`}${g.mk}<span class="small">${n?`${n} im Lager · ${alle.length-n} fehlen`:`alle ${alle.length} Produkte fehlen`}</span>${n?'':'</button>'}</th></tr>`+(!n&&!offenMK.has(g.mk)?'':g.da.flat().map(p=>row(p,g.has(p)?'':'miss teil')).join('')+(g.weg.length?'<tr class="sub"><th colspan="2">Komplette Serie fehlt</th></tr>'+g.weg.flat().map(p=>row(p,'miss')).join(''):''))}).join('')+'</tbody>';
+  return `<tr class="mkh${n?'':' leer'}" style="--mc:${MK[g.mk]}"><th colspan="2" scope="colgroup">${n?'':`<button type="button" data-mk="${g.mk}" aria-expanded="${offenMK.has(g.mk)}">`}${g.mk}<span class="small">${n?`${n} im Lager<i class="fehl" style="font-style:normal"> · ${alle.length-n} fehlen</i>`:`alle ${alle.length} Produkte fehlen`}</span>${n?'':'</button>'}</th></tr>`+(!n&&!offenMK.has(g.mk)?'':g.da.flat().map(p=>row(p,g.has(p)?'':'miss teil')).join('')+(g.weg.length?'<tr class="sub"><th colspan="2">Komplette Serie fehlt</th></tr>'+g.weg.flat().map(p=>row(p,'miss')).join(''):''))}).join('')+'</tbody>';
  $('inv').classList.toggle('nurlager',!$('mzeig').checked);
 }
 
@@ -1656,7 +1656,7 @@ addEventListener('scroll',zmenu,{passive:true});addEventListener('resize',zmenu)
 document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
 $('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
 ['pzeig','ozeig'].forEach(i=>$(i).addEventListener('change',()=>{showPr();save()}));
-$('mzeig').addEventListener('change',()=>{$('inv').classList.toggle('nurlager',!$('mzeig').checked);save()});
+$('mzeig').addEventListener('change',()=>$('inv').classList.toggle('nurlager',!$('mzeig').checked));
 $('inv').addEventListener('click',e=>{const kb=e.target.closest('button[data-kb]');if(kb){const i=kb.dataset.kb;offenKB.has(i)?offenKB.delete(i):offenKB.add(i);drawInv(true);$('inv').querySelector(`button[data-kb="${CSS.escape(i)}"]`).focus({preventScroll:true});return}
  const b=e.target.closest('button[data-mk]');if(!b)return;const m=b.dataset.mk;offenMK.has(m)?offenMK.delete(m):offenMK.add(m);drawInv(true);$('inv').querySelector(`button[data-mk="${m}"]`).focus()});
 $('inv').addEventListener('change',e=>{const i=e.target,o=PO[i.dataset.id]||(PO[i.dataset.id]={});if(i.value===''||Number(i.value)<0)delete o[i.dataset.k];else o[i.dataset.k]=Number(i.value);if(!Object.keys(o).length)delete PO[i.dataset.id];savePO();drawInv(true);render()});
