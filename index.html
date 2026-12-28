@@ -1657,7 +1657,17 @@ function setzBild(){const k=document.querySelector('#area button[data-a='+area+'
  // Das gewählte Thema ist unten groß offen und verschwindet deshalb aus der Auswahl
  document.querySelectorAll('#area button').forEach(b=>b.hidden=b===k);
  const u=getComputedStyle(k).backgroundImage.match(/url\("?[^")]+"?\)/g);$('tbb').style.backgroundImage=u?u.pop():'none';$('tbild').style.setProperty('--av',re?2:{lager:900/645,service:1400/760,wissen:900/480}[area]||1820/988);$('tbt').textContent=k.querySelector(re?'.nr':'.nc')?.textContent||k.querySelector('b').textContent}
-function themaBild(k){const T=$('tbild'),B=$('tbb');T.hidden=false;setzBild();$('tbw').focus({preventScroll:true});const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Zurück zur Originalanordnung: alle Kacheln sichtbar, großes Bild zu. Per „Hauptmenü“ oder 30 s nach der Wahl.
+// Wer weiter unten liest oder tippt, bleibt an seiner Stelle; nur wer noch das große Bild vor sich hat, kommt zum Menü
+let menuT;
+function menuReset(hin){clearTimeout(menuT);const T=$('tbild');if(T.hidden)return;const H=document.documentElement,anker=[.5,.35,.65,.2,.8].map(y=>document.elementFromPoint(innerWidth/2,innerHeight*y)).find(e=>e&&e.closest('main>section:not(#bereich)')&&!e.matches('section')),ende=()=>anker?anker.getBoundingClientRect().top:$('bereich').getBoundingClientRect().bottom,vor=ende(),fokus=T.contains(document.activeElement);
+ const zumMenue=hin||T.getBoundingClientRect().bottom>innerHeight/2&&$('area').getBoundingClientRect().bottom<innerHeight/2;
+ T.getAnimations?.().concat($('tbb').getAnimations?.()||[]).forEach(x=>x.cancel());H.style.overflowAnchor='none';
+ T.hidden=true;document.querySelectorAll('#area button').forEach(b=>b.hidden=false);
+ if(zumMenue)$('area').scrollIntoView({block:'start',behavior:'instant'});else if($('area').getBoundingClientRect().top<0)scrollBy({top:ende()-vor,behavior:'instant'});
+ if(fokus)document.querySelector('#area button[data-a='+area+']')?.focus({preventScroll:true});
+ requestAnimationFrame(()=>{H.style.overflowAnchor='';zmenu()})}
+function themaBild(k){const T=$('tbild'),B=$('tbb');clearTimeout(menuT);menuT=setTimeout(menuReset,30000);T.hidden=false;setzBild();$('tbw').focus({preventScroll:true});const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(!ruhig&&T.animate){const o={duration:750,easing:'cubic-bezier(.3,.7,.2,1)'};
   B.getAnimations().concat(T.getAnimations()).forEach(x=>x.cancel());
   B.animate([{transform:'scale(.3)'},{transform:'none'}],o);
@@ -1672,7 +1682,7 @@ $('stil').addEventListener('click',()=>{if(!$('tbild').hidden)setzBild()});
 // Nach der Menüwahl zur Eingabe springen, mit „Hauptmenü“ wieder zurück
 function springe(i){$(i).scrollIntoView({block:'start'});zmenu()}
 function zmenu(){$('zmenu').hidden=$('area').getBoundingClientRect().bottom>0}
-$('zmenu').addEventListener('click',()=>{springe('area');document.querySelector('#area button:not([hidden])')?.focus({preventScroll:true})});
+$('zmenu').addEventListener('click',()=>{menuReset(true);springe('area');document.querySelector('#area button[data-a='+area+']')?.focus({preventScroll:true})});
 addEventListener('scroll',zmenu,{passive:true});addEventListener('resize',zmenu);
 document.querySelectorAll('#struk button').forEach(b=>b.addEventListener('click',()=>{struk=b.dataset.s;render()}));
 $('rab').addEventListener('input',()=>{RAB=Math.max(0,Math.min(90,num('rab')??40));savePO();render()});
