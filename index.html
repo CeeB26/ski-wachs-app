@@ -1659,7 +1659,7 @@ $('rsel').addEventListener('change',()=>{const r=RACES[$('rsel').value];if(!r){$
  setDisc(r.disc);$('venue').value=r.v;applyVenue();WX=null;hallClimate(venue());
  const miss=[!r.t1&&'Startzeit Lauf 1 steht nicht in der Ausschreibung – 10:00 eingesetzt, bitte anpassen',(r.disc==='SL'||r.disc==='RS')&&!r.t2&&!(/1 Lauf/.test(r.lab)||r.v==='r-reit-gs'||(r.v==='r-vt'&&r.d==='2027-01-10')||/^Training/.test(r.lab))&&'Startzeit Lauf 2 steht nicht fest – eintragen, sobald bekannt'].filter(Boolean);
  $('rnote').textContent=`Quelle: ${r.f}.${r.note?' '+r.note:''}${miss.length?' '+miss.join('. ')+'.':''} Dann „Wetter laden“.`;if(tr){setArea('training');$('rnote').textContent='Aus dem Rennkalender übernommen: '+r.ev+', '+r.lab+'. '+$('rnote').textContent}render()});
-try{$('rcat').value=localStorage.getItem('rw-cat')??'A'}catch(e){}$('rcat').addEventListener('change',()=>{try{localStorage.setItem('rw-cat',$('rcat').value)}catch(e){}fillRaces();$('rnote').textContent=''});
+$('rcat').value='';$('rcat').addEventListener('change',()=>{fillRaces();$('rnote').textContent=''});
 fillRaces();
 $('load').addEventListener('click',loadWX);
 $('szeig').addEventListener('change',zeigErg);
